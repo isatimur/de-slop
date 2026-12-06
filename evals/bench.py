@@ -179,6 +179,8 @@ def make_runner(contestant, skill_dir, model):
             prompt = lead + TASK.replace("{text}", case["input"])
             cmd = ["claude", "-p", "--model", model, "--setting-sources", "project",
                    "--strict-mcp-config", "--no-session-persistence",
+                   # --tools removes every other tool; --allowedTools skips prompts.
+                   "--tools", "Skill,Read,Glob",
                    "--allowedTools", "Skill,Read,Glob", "--max-turns", "12",
                    "--output-format", "stream-json", "--verbose"]
             key = (contestant, case["id"])
@@ -342,6 +344,9 @@ def main(argv=None):
         res = se.evaluate(case, args, runner)
         res["skill_fired"] = FIRED.get((name, case["id"]), False)
         res["usage"] = USAGE.get((name, case["id"]), {})
+        if name != "baseline" and not res.get("error") and not res["skill_fired"]:
+            # The prompt names the skill; a run that skipped it measures no skill.
+            res.update(passed=False, error="skill did not fire")
         if not res.get("error"):
             res["reader"] = reader_judge(case, res, args.judge_model)
         return res
