@@ -134,7 +134,7 @@ USAGE = {}  # (contestant, case id) -> {"cost": usd, "turns": n, "secs": s}
 
 def _parse_stream(out, key=None):
     """Final text + tool names from `claude -p --output-format stream-json`."""
-    text, tools = "", []
+    text, tools, seen = "", [], False
     for line in out.splitlines():
         try:
             ev = json.loads(line)
@@ -145,11 +145,18 @@ def _parse_stream(out, key=None):
                 if block.get("type") == "tool_use":
                     tools.append(block.get("name"))
         elif ev.get("type") == "result":
+            seen = True
+            if ev.get("is_error"):
+                # Usage limit, max turns, API error: a harness error, not a fail.
+                raise RuntimeError(f"claude error: {ev.get('subtype')}: "
+                                   f"{str(ev.get('result'))[:200]}")
             text = ev.get("result") or ""
             if key:
                 USAGE[key] = {"cost": ev.get("total_cost_usd") or 0.0,
                               "turns": ev.get("num_turns") or 0,
                               "secs": (ev.get("duration_ms") or 0) / 1000}
+    if not seen:
+        raise RuntimeError("claude stream had no result event")
     return text, tools
 
 
@@ -161,7 +168,13 @@ def make_runner(contestant, skill_dir, model):
             os.makedirs(os.path.join(tmp, ".claude", "skills"))
             lead = ""
             if skill_dir:
-                shutil.copytree(skill_dir, os.path.join(tmp, ".claude", "skills", name))
+                # Same footprint for every contestant: SKILL.md + references/.
+                dest = os.path.join(tmp, ".claude", "skills", name)
+                os.makedirs(dest)
+                shutil.copy2(os.path.join(skill_dir, "SKILL.md"), dest)
+                refs = os.path.join(skill_dir, "references")
+                if os.path.isdir(refs):
+                    shutil.copytree(refs, os.path.join(dest, "references"))
                 lead = f"Use the `{name}` skill for this task.\n\n"
             prompt = lead + TASK.replace("{text}", case["input"])
             cmd = ["claude", "-p", "--model", model, "--setting-sources", "project",
@@ -197,7 +210,14 @@ def reader_judge(case, res, model):
     try:
         return se._parse_json(se._call(se._claude_cmd(model), prompt))
     except Exception as e:  # noqa: BLE001
-        return {"pass": False, "score": 0, "issues": [str(e)]}
+        return {"pass": False, "score": 0, "issues": [str(e)], "error": str(e)}
+
+
+def broken(r):
+    """True when a harness step failed: runner, a gating judge, or the reader.
+    Such a row measures the harness, not the skill, so it blocks publishing."""
+    return bool(r.get("error") or "error" in r.get("judges", {})
+                or r.get("reader", {}).get("error"))
 
 
 # --- scoring ----------------------------------------------------------------
@@ -217,7 +237,7 @@ def summarise(name, results):
          "checks": sum(not r.get("checks") and not r.get("error") for r in results),
          "fidelity": sum(bool(j(r, "fidelity").get("pass")) for r in results),
          "editor": sum(bool(j(r, "editor").get("pass")) for r in results),
-         "errors": sum(bool(r.get("error")) for r in results)}
+         "errors": sum(broken(r) for r in results)}
     scores = [float(j(r, "fidelity").get("score", 0) or 0) for r in results]
     s["fid_mean"] = sum(scores) / max(n, 1)
     scores = [float(j(r, "editor").get("score", 0) or 0) for r in results]
@@ -272,6 +292,14 @@ def leaderboard(summaries, meta):
             "flag instead of invent). Other skills optimise for other goals, such "
             "as voice or fluency. The Reader column is the fairer cross-skill "
             "signal.",
+            "- **House format.** The shared output layout (Humanized text / "
+            "Change log / Flags) and the rule that a `flag` case needs a "
+            "non-empty Flags section come from de-slop. Skills built to always "
+            "rewrite, never flag (humanizer, unslop), lose the flag column by "
+            "design. The \"new tells\" check uses de-slop's own detector.",
+            "- **Same footprint.** Every skill is installed as SKILL.md + "
+            "references/ only. Bash is off, so no skill runs its scripts, "
+            "de-slop's `flag_slop.py` included.",
             "- **One run each.** LLM judges vary between runs; a gap of one or two "
             "cases is noise. Rerun before drawing a close call.",
             "- **`rewrite-already-strong`** fails for every skill: all of them read "
@@ -325,14 +353,23 @@ def main(argv=None):
         for f in cf.as_completed(futs):
             results[futs[f]].append(f.result())
 
-    if args.merge:
-        with open(args.merge, encoding="utf-8") as fh:
-            old = json.load(fh)["results"]
-        for name, rs in old.items():
-            if name not in results and not any(r.get("error") for r in rs):
-                results[name] = rs
     meta = {"date": dt.date.today().isoformat(), "model": args.model,
             "judge_model": args.judge_model}
+    if args.merge:
+        with open(args.merge, encoding="utf-8") as fh:
+            old = json.load(fh)
+        om = old.get("meta", {})
+        if (om.get("model"), om.get("judge_model")) != (args.model, args.judge_model):
+            raise SystemExit(f"--merge: {args.merge} used model {om.get('model')} / "
+                             f"judge {om.get('judge_model')}; this run uses "
+                             f"{args.model} / {args.judge_model}")
+        known = {c["name"] for c in CONTESTANTS}
+        ids = sorted(c["id"] for c in cases)
+        for name, rs in old["results"].items():
+            if (name in known and name not in results
+                    and sorted(r["id"] for r in rs) == ids
+                    and not any(broken(r) for r in rs)):
+                results[name] = rs
     summaries = [summarise(name, rs) for name, rs in results.items()]
     md = leaderboard(summaries, meta)
     print(md)
@@ -340,8 +377,11 @@ def main(argv=None):
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     with open(os.path.join(_OUT, "results", f"{stamp}.json"), "w", encoding="utf-8") as fh:
         json.dump({"meta": meta, "summaries": summaries, "results": results}, fh, indent=2)
-    complete = len(results) == len(CONTESTANTS) and not any(
-        r.get("error") for rs in results.values() for r in rs)
+    all_ids = sorted(c["id"] for c in se.load_cases())
+    complete = all(
+        sorted(r["id"] for r in results.get(c["name"], [])) == all_ids
+        and not any(broken(r) for r in results[c["name"]])
+        for c in CONTESTANTS)
     if not args.cases and complete:
         with open(os.path.join(_OUT, "LEADERBOARD.md"), "w", encoding="utf-8") as fh:
             fh.write(md)

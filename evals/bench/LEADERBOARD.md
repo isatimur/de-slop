@@ -29,6 +29,14 @@ Runner `sonnet`, judges `sonnet`, 27 cases, one run each. Same prompt, checks an
 ## Read this before quoting the table
 
 - **Home advantage.** de-slop's rules were tuned against these same cases, and the gating judges encode its philosophy (fidelity first, flag instead of invent). Other skills optimise for other goals, such as voice or fluency. The Reader column is the fairer cross-skill signal.
+- **House format.** The shared output layout (Humanized text / Change log /
+  Flags) and the rule that a `flag` case needs a non-empty Flags section come
+  from de-slop. Skills built to always rewrite, never flag (humanizer, unslop),
+  lose the flag column by design. The "new tells" check uses de-slop's own
+  detector.
+- **Footprint.** In this run de-slop was installed with its `scripts/` folder
+  and competitors with SKILL.md + references/ only. Bash was off, so no script
+  could run. The harness now installs every skill the same way.
 - **Two sessions.** zero-slop, unslop and baseline were rerun after a usage
   limit cut the first session short; the other four rows are from the first.
 - **One run each.** LLM judges vary between runs; a gap of one or two cases is noise. Rerun before drawing a close call.
