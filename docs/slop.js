@@ -75,7 +75,7 @@
     ["bizjargon", "business-jargon idiom",
       /\b(circle back|double down|move the needle|low-hanging fruit|boil the ocean|take a step back|on the same page|moving forward|lean into|deep dive)\b/gi],
     ["assistantvoice", "assistant voice / sycophancy",
-      /\b(great question|good question|i'?d be happy to|i'?m happy to|happy to help|glad you asked|i'?d love to help|as an ai( language model)?|i hope (this (email|message) )?finds you well|i hope (you'?re|all is)( doing)? well|i hope this helps|would you like me to|let me know if you('?d like| would like| want| need)( me)? to)\b/gi],
+      /\b(great question|good question|i'?d be happy to|i'?m happy to|happy to help|glad you asked|i'?d love to help|as an ai( language model)?|i hope (this (email|message) )?finds you well|i hope (you'?re|all is)( doing)? well|i hope this helps|would you like me to|let me know if you('?d| would) like me to)\b/gi],
     ["transformchain", "transformation chain",
       /\b(\w+) becomes? (\w+)[.,]\s+\2 becomes?\b/gi],
     ["correctivereveal", "corrective reveal / contrarian posturing",
@@ -87,17 +87,17 @@
     ["hedgestack", "stacked hedges",
       /\b(might|may|could)\s+(possibly|potentially|perhaps)\b|\b(possibly|perhaps)\s+(might|could|may)\b/gi],
     ["cutoff", "knowledge-cutoff disclaimer",
-      /\b(as of my (last|latest) (knowledge|training)( update| cutoff)?|my (knowledge|training) cutoff|(while|although) specific details (are|remain) (limited|scarce)|based on (the )?available information|i (don'?t|do not) have (access to )?(real-time|current|live) (data|information))\b/gi],
+      /\b(as of my (last|latest) (knowledge|training)( update| cutoff)?|my (knowledge|training) cutoff|(while|although) specific details (are|remain) (limited|scarce)|i (don'?t|do not) have (access to )?(real-time|current|live) (data|information))\b/gi],
     ["chatartifact", "chat-interface leftover",
       /utm_source=chatgpt\.com|\boaicite\b|:contentReference\[|\bturn\d+(search|news|view|file)\d+\b|\[(your|insert) (name|company|title|date|role)[^\]]{0,30}\]/gi],
     ["vagueattrib", "vague attribution",
-      /\b(some )?(experts|observers|critics|analysts|commentators) (argue|say|suggest|note|have noted|believe|agree|warn)\b|\bindustry (reports|experts|observers) (suggest|say|indicate|show)\b|\bstudies (show|suggest|have shown)\b/gi],
+      /\b(some )?(experts|observers|critics|analysts|commentators) (argue|say|suggest|note|have noted|believe|agree|warn)\b|\bindustry (reports|experts|observers) (suggest|say|indicate|show)\b/gi],
     ["puffery", "significance puffery",
       /\bplay(s|ed|ing)? an? (pivotal|crucial|vital|significant) role\b|\bpivotal (moment|turning point)\b|\b(left|leaves|leaving) an? (indelible|lasting) mark\b|\bsetting the stage for\b|\b(marks|marking|marked) a (pivotal|significant|major) (moment|shift|milestone|turning point)\b|\bunderscor(es|ing) the (importance|significance|need)\b|\b(highlighting|emphasizing) the (importance|significance)\b|\ban enduring legacy\b/gi],
     ["outlook", "challenges-and-outlook template",
       /\bdespite (these|its|such) challenges\b|\bthe future (looks|is) bright\b|\bexciting times (lie )?ahead\b|\bonly time will tell\b/gi],
     ["brochure", "travel-brochure register",
-      /\bnestled (in|among|within|between)\b|\bin the heart of\b|\bbreathtaking\b|\bmust-(visit|see|try)\b|\bhidden gem\b|\brich (cultural )?(heritage|history|tradition)\b|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b/gi]
+      /\bnestled (in|among|within|between)\b|\bbreathtaking (views?|scenery|vistas?|landscapes?)\b|\bmust-(visit|see|try)\b|\bhidden gem\b|\brich (cultural )?(heritage|history|tradition)\b|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b/gi]
   ];
 
   var EMPOWER_MARKETING = /\b(empower(s|ing)?|seamless(ly)?|frictionless|turnkey|synerg(y|ies)|cutting-edge|bleeding-edge|state-of-the-art|best-in-class|world-class|game-?chang(er|ing)|supercharg(e|es|ing)|next-generation|paradigm shift)\b/gi;

@@ -67,6 +67,10 @@
 {"id": "clean-v05-004", "text": "Studies from the 2023 benchmark found a 12% regression on ARM.", "expect": [], "band": "strong", "source": "synthetic", "note": "sourced study with a number"}
 {"id": "clean-v05-005", "text": "The scheduler plays no role in this bug; the lock does.", "expect": [], "band": "strong", "source": "synthetic", "note": "literal 'role' must not fire puffery"}
 {"id": "clean-v05-006", "text": "Despite the timeout, the retry succeeded on the second attempt.", "expect": [], "band": "strong", "source": "synthetic", "note": "'despite' with a concrete event"}
-{"id": "clean-v05-007", "text": "The heart of the fix is a single mutex around the cache map.", "expect": [], "band": "strong", "source": "synthetic", "note": "'heart of' without brochure register"}
+{"id": "clean-v05-007", "text": "The race lives in the heart of the scheduler loop, between the poll and the lock.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "'in the heart of' in technical prose must not fire brochure"}
+{"id": "clean-v05-010", "text": "Based on available information from the logs, we rolled back the 14:02 deploy.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "'based on available information' is honest incident prose, not a cutoff disclaimer"}
+{"id": "clean-v05-011", "text": "Studies show the LRU cache cuts p99 by 30% on this workload [3].", "expect": [], "band": "strong", "source": "review-pr-19", "note": "cited study must not fire vagueattrib"}
+{"id": "clean-v05-012", "text": "Let me know if you need to rerun the migration on staging.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "human support line, not an assistant offer"}
+{"id": "clean-v05-013", "text": "The sprint velocity chart was breathtaking in the wrong way: it fell 40%.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "bare 'breathtaking' outside brochure register"}
 {"id": "clean-v05-008", "text": "Let me know by Friday which option you prefer.", "expect": [], "band": "strong", "source": "synthetic", "note": "human 'let me know' with a deadline, not an assistant offer"}
 {"id": "clean-v05-009", "text": "Replace [name] in the template with the service name.", "expect": [], "band": "strong", "source": "synthetic", "note": "documented placeholder, not a leftover"}

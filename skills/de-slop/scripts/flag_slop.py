@@ -129,7 +129,7 @@ _RULES = [
                 r"i hope (this (email|message) )?finds you well|"
                 r"i hope (you'?re|all is)( doing)? well|"
                 r"i hope this helps|would you like me to|"
-                r"let me know if you('?d like| would like| want| need)( me)? to)\b", re.I)),
+                r"let me know if you('?d| would) like me to)\b", re.I)),
     ("transformchain", "transformation chain",
      re.compile(r"\b(\w+) becomes? (\w+)[.,]\s+\2 becomes?\b", re.I)),
     ("correctivereveal", "corrective reveal / contrarian posturing",
@@ -149,7 +149,6 @@ _RULES = [
      re.compile(r"\b(as of my (last|latest) (knowledge|training)( update| cutoff)?"
                 r"|my (knowledge|training) cutoff"
                 r"|(while|although) specific details (are|remain) (limited|scarce)"
-                r"|based on (the )?available information"
                 r"|i (don'?t|do not) have (access to )?(real-time|current|live) "
                 r"(data|information))\b", re.I)),
     ("chatartifact", "chat-interface leftover",
@@ -159,8 +158,8 @@ _RULES = [
     ("vagueattrib", "vague attribution",
      re.compile(r"\b(some )?(experts|observers|critics|analysts|commentators)"
                 r" (argue|say|suggest|note|have noted|believe|agree|warn)\b"
-                r"|\bindustry (reports|experts|observers) (suggest|say|indicate|show)\b"
-                r"|\bstudies (show|suggest|have shown)\b", re.I)),
+                r"|\bindustry (reports|experts|observers) (suggest|say|indicate|show)\b",
+                re.I)),
     ("puffery", "significance puffery",
      re.compile(r"\bplay(s|ed|ing)? an? (pivotal|crucial|vital|significant) role\b"
                 r"|\bpivotal (moment|turning point)\b"
@@ -177,8 +176,9 @@ _RULES = [
                 r"|\bexciting times (lie )?ahead\b"
                 r"|\bonly time will tell\b", re.I)),
     ("brochure", "travel-brochure register",
-     re.compile(r"\bnestled (in|among|within|between)\b|\bin the heart of\b"
-                r"|\bbreathtaking\b|\bmust-(visit|see|try)\b|\bhidden gem\b"
+     re.compile(r"\bnestled (in|among|within|between)\b"
+                r"|\bbreathtaking (views?|scenery|vistas?|landscapes?)\b"
+                r"|\bmust-(visit|see|try)\b|\bhidden gem\b"
                 r"|\brich (cultural )?(heritage|history|tradition)\b"
                 r"|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b",
                 re.I)),
