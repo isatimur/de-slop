@@ -68,6 +68,13 @@
 {"id": "clean-v05-005", "text": "The scheduler plays no role in this bug; the lock does.", "expect": [], "band": "strong", "source": "synthetic", "note": "literal 'role' must not fire puffery"}
 {"id": "clean-v05-006", "text": "Despite the timeout, the retry succeeded on the second attempt.", "expect": [], "band": "strong", "source": "synthetic", "note": "'despite' with a concrete event"}
 {"id": "clean-v05-007", "text": "The race lives in the heart of the scheduler loop, between the poll and the lock.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "'in the heart of' in technical prose must not fire brochure"}
+{"id": "clean-v06-001", "text": "We can't upgrade without sacrificing the security patch for older kernels.", "expect": [], "band": "strong", "source": "upstream-pr-review", "note": "tradeoff noun does not end the phrase"}
+{"id": "clean-v06-002", "text": "The patch fixes the race, ensuring that two workers never claim the same job.", "expect": [], "band": "strong", "source": "avoid-ai-writing#562", "note": "-ing clause with a concrete effect"}
+{"id": "clean-v06-003", "text": "The grep pass runs, highlighting lines that contain the word error.", "expect": [], "band": "strong", "source": "avoid-ai-writing#562", "note": "literal highlighting"}
+{"id": "clean-v06-004", "text": "Nobody talks to the DB directly; it goes through the API.", "expect": [], "band": "strong", "source": "stop-slop#66", "note": "'nobody talks to' is not a faux-insight setup"}
+{"id": "clean-v06-005", "text": "The part that failed was the left bracket.", "expect": [], "band": "strong", "source": "humanizer#343", "note": "literal 'part'"}
+{"id": "clean-v06-006", "text": "The new UI uses less memory and more cache.", "expect": [], "band": "strong", "source": "upstream-pr-review", "note": "literal less/more comparison"}
+{"id": "clean-v06-007", "text": "The 1890 register does not name the owner.", "expect": [], "band": "strong", "source": "avoid-ai-writing#549", "note": "a checkable statement about a named source"}
 {"id": "clean-v05-010", "text": "Based on available information from the logs, we rolled back the 14:02 deploy.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "'based on available information' is honest incident prose, not a cutoff disclaimer"}
 {"id": "clean-v05-011", "text": "Studies show the LRU cache cuts p99 by 30% on this workload [3].", "expect": [], "band": "strong", "source": "review-pr-19", "note": "cited study must not fire vagueattrib"}
 {"id": "clean-v05-012", "text": "Let me know if you need to rerun the migration on staging.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "human support line, not an assistant offer"}

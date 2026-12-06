@@ -135,4 +135,15 @@
 {"id": "slop-brochure-003", "text": "The market is a hidden gem and a must-visit for food lovers.", "expect": ["brochure"], "band": "fail", "source": "synthetic", "note": "listing-site register"}
 {"id": "slop-assistantvoice-closer-001", "text": "I hope this helps! Let me know if you'd like me to expand on any section.", "expect": ["assistantvoice"], "band": "fail", "source": "humanizer", "note": "chatbot closer left in the document"}
 {"id": "slop-assistantvoice-closer-002", "text": "Would you like me to draft a shorter version?", "expect": ["assistantvoice"], "band": "fail", "source": "avoid-ai-writing", "note": "assistant offer"}
+{"id": "slop-tradeoff-001", "text": "Move fast without sacrificing reliability.", "expect": ["tradeoff"], "band": "weak", "source": "avoid-ai-writing#520", "note": "tradeoff-free promise"}
+{"id": "slop-tradeoff-002", "text": "Grow your traffic without sacrificing performance and keep costs flat.", "expect": ["tradeoff"], "band": "weak", "source": "avoid-ai-writing#520", "note": "marketing promise with no cost named"}
+{"id": "slop-reframe-001", "text": "Onboarding now feels less like a checklist and more like a guided tour.", "expect": ["reframe"], "band": "weak", "source": "avoid-ai-writing#520", "note": "less-like/more-like reframe"}
+{"id": "slop-reframe-002", "text": "It is less about tools and more about habits.", "expect": ["reframe"], "band": "weak", "source": "avoid-ai-writing#520", "note": "less-about/more-about reframe"}
+{"id": "slop-ingtail-001", "text": "The city opened a rail line in 2019, highlighting its commitment to sustainable growth.", "expect": ["ingtail"], "band": "weak", "source": "avoid-ai-writing#562", "note": "trailing significance participle"}
+{"id": "slop-ingtail-002", "text": "The tests passed, underscoring the importance of testing.", "expect": ["ingtail"], "band": "weak", "source": "avoid-ai-writing#562", "note": "interpretive -ing tail"}
+{"id": "slop-fauxinsight-001", "text": "What nobody tells you is that the queue is the product.", "expect": ["fauxinsight"], "band": "weak", "source": "stop-slop#66", "note": "faux-insight setup"}
+{"id": "slop-fauxinsight-002", "text": "Nobody talks about the queue.", "expect": ["fauxinsight"], "band": "weak", "source": "stop-slop#66", "note": "faux-insight setup"}
+{"id": "slop-thepart-001", "text": "The useful part is that each item goes to the right agent.", "expect": ["thepart"], "band": "moderate", "source": "humanizer#343", "note": "staged reveal; low weight"}
+{"id": "slop-thepart-002", "text": "That's the part that matters.", "expect": ["thepart"], "band": "weak", "source": "humanizer#338", "note": "staged reveal"}
+{"id": "slop-cutoff-004", "text": "The founder is not widely documented.", "expect": ["cutoff"], "band": "weak", "source": "avoid-ai-writing#549", "note": "source-availability hedge"}
 {"id": "slop-emphasis-readagain-001", "text": "Most outages are config changes. Read that again.", "expect": ["emphasis_crutch"], "band": "weak", "source": "tropes", "note": "reader-moment closer"}

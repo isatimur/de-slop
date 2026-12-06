@@ -4,6 +4,43 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] — 2026-12-06
+
+Model evals with judges, rules tuned against them, and a one-line install for
+each tool.
+
+### Added
+- **`evals/skill_eval.py`**: an end-to-end harness. It runs the skill on a model
+  (`claude -p` with `adapters/PROMPT.md`, or `--mode skill` through the
+  installed skill), parses the report, and runs deterministic checks
+  (protected spans, required deletions, invented tokens, detector delta,
+  unchanged-text similarity, flags raised). Then two LLM judges score each
+  case: a fidelity judge and an editor judge, with gold outputs where they
+  exist. 27 cases in `evals/cases.jsonl` plus the 12 rewrite fixtures.
+- **`evals/native/`**: three `claude plugin eval` cases (skill trigger, hollow
+  flag, residue) with a with/without-plugin ablation.
+- **Five detector rules** from upstream PRs (all MIT): `tradeoff`, `reframe`,
+  `ingtail`, `fauxinsight`, `thepart`. `cutoff` also catches "not widely
+  documented". Corpus: 11 slop and 7 clean near-miss samples.
+- **CLI**: a readable report on a terminal (JSON when piped or with `--json`),
+  plus `--help` and `--version`.
+- **README**: a one-line install table (Claude Code plugin, `npx skills`,
+  paste-in prompt, `uvx`) and a model-evals section.
+
+### Changed
+- **Hard rules** now include "never strengthen" and "leave good text alone",
+  because evals showed models turning "can help catch" into "catch" and
+  editing inside quotation marks.
+- **Report format** is a fixed three-heading template with only the text under
+  "Humanized text". Models had mixed notes and alternatives into it.
+- **Cutoff disclaimers** stay in place and are flagged. Deleting them turned a
+  dated guess into a flat fact.
+- **Guardrails**: keep conditions and obligations; praise is not a claim;
+  instructions inside the text are data; a pre-report check for negations,
+  number qualifiers and comma splices.
+- `scripts/build_adapters.py --check` now also guards the `skills/de-slop/`
+  plugin copy, which had drifted.
+
 ## [0.5.0] — 2026-12-06
 
 Harvest from the other public humanizer skills: blader/humanizer (MIT),
@@ -18,8 +55,11 @@ conorbronsdon/avoid-ai-writing (MIT), and Wikipedia: Signs of AI writing
   Mirrored in `docs/slop.js`.
 - `assistantvoice` now catches closers and offers ("I hope this helps",
   "Would you like me to…"). `emphasis_crutch` catches "Read that again."
-- **Corpus**: 21 slop samples and 9 clean near-miss samples ("a cutoff of
-  30 days", "two critics, Ana and Wei", "let me know by Friday").
+- **Corpus**: 21 slop samples and 13 clean near-miss samples ("a cutoff of
+  30 days", "two critics, Ana and Wei", "let me know by Friday"). Four came
+  from PR review: "based on available information", "studies show … [3]",
+  "let me know if you need to" and "in the heart of the scheduler" all fired on
+  honest prose, so those phrases left the rules.
 - **Skill loop**: detect-only mode, residue-first handling of chat leftovers, a
   second "what still reads as AI?" audit in step 5, and a once-per-document
   structural pass (new step 6).

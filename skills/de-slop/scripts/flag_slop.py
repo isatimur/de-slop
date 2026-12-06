@@ -29,7 +29,7 @@ import json
 import re
 import sys
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 # (type, human-readable pattern, compiled regex) — case-insensitive.
 # Adding a rule? Give it a weight in _WEIGHTS and a corpus sample in tests/.
@@ -149,6 +149,7 @@ _RULES = [
      re.compile(r"\b(as of my (last|latest) (knowledge|training)( update| cutoff)?"
                 r"|my (knowledge|training) cutoff"
                 r"|(while|although) specific details (are|remain) (limited|scarce)"
+                r"|not widely documented|in the available sources"
                 r"|i (don'?t|do not) have (access to )?(real-time|current|live) "
                 r"(data|information))\b", re.I)),
     ("chatartifact", "chat-interface leftover",
@@ -181,6 +182,28 @@ _RULES = [
                 r"|\bmust-(visit|see|try)\b|\bhidden gem\b"
                 r"|\brich (cultural )?(heritage|history|tradition)\b"
                 r"|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b",
+                re.I)),
+    # --- harvested from upstream PRs (all MIT): avoid-ai-writing #520/#562,
+    #     humanizer #338/#343, stop-slop #66; see slop-catalogue.md ---
+    ("tradeoff", "tradeoff-free promise",
+     re.compile(r"\bwithout (sacrificing|compromising)( on)?( the| your| its)? "
+                r"(quality|performance|security|flexibility|speed|control|accuracy"
+                r"|reliability)(?=[.,;:!?)]|\s+(and|or)\b|$)", re.I)),
+    ("reframe", "less-like / more-like reframe",
+     re.compile(r"\bless (like|about) [^.,;:!?\"]{1,40}? (and )?more (like|as|about)\b",
+                re.I)),
+    ("ingtail", "trailing significance participle",
+     re.compile(r",\s+(highlighting|underscoring|underlining|emphasizing|reflecting"
+                r"|showcasing|symbolizing|signaling|demonstrating|illustrating)\s+"
+                r"(?!on\b|about\b|that\b|how\b|no\b)[^,.;:]{0,30}?"
+                r"\b(commitment|importance|significance|influence|legacy|dedication)\b",
+                re.I)),
+    ("fauxinsight", "faux-insight setup",
+     re.compile(r"\b(what nobody (tells you|talks about)|nobody talks about"
+                r"|the part (everyone|nobody) (misses|talks about))\b", re.I)),
+    ("thepart", "staged 'the part' reveal",
+     re.compile(r"\bthe (hard|useful|tricky|interesting|surprising|best) part (is|was) "
+                r"(that|how)\b|\bthe part (worth (sharing|noting)|that (matters|counts))\b",
                 re.I)),
 ]
 
@@ -215,6 +238,7 @@ _WEIGHTS = {
     "empower": 8, "triadic": 8, "bizjargon": 8, "intensifier_degree": 6,
     "cutoff": 20, "chatartifact": 20, "vagueattrib": 12, "puffery": 12,
     "outlook": 14, "brochure": 10,
+    "tradeoff": 10, "reframe": 6, "ingtail": 10, "fauxinsight": 14, "thepart": 6,
 }
 
 
@@ -432,6 +456,11 @@ _SELFTEST = (
     "The release played a pivotal role in adoption.\n"  # 29 puffery
     "Despite these challenges, the project continues to grow.\n"  # 30 outlook
     "The cafe is nestled in the heart of the old town.\n"  # 31 brochure
+    "Ship faster without sacrificing quality.\n"  # 32 tradeoff
+    "It feels less like a tool and more like a teammate.\n"  # 33 reframe
+    "The fund grew, underscoring the importance of saving.\n"  # 34 ingtail
+    "What nobody tells you is that the queue is the product.\n"  # 35 fauxinsight
+    "The useful part is that it runs offline.\n"  # 36 thepart
 )
 # absolute line numbers in _SELFTEST that must produce NO hit
 _CLEAN_LINES = {11, 13}
@@ -447,7 +476,8 @@ def _selftest():
                 "binarycontrast", "bizjargon", "neglisting", "assistantvoice",
                 "transformchain", "correctivereveal", "forcedcohesion",
                 "copula", "hedgestack", "cutoff", "chatartifact",
-                "vagueattrib", "puffery", "outlook", "brochure"}
+                "vagueattrib", "puffery", "outlook", "brochure", "tradeoff",
+                "reframe", "ingtail", "fauxinsight", "thepart"}
     missing = expected - types
     clean_line_hits = [h for h in hits if h["line"] in _CLEAN_LINES]
     # the degree-only line (12) must NOT contain a stronger tell than degree
@@ -475,9 +505,42 @@ def _selftest():
     return 0 if ok else 1
 
 
+def _human(out, scored):
+    """Terminal-friendly report. JSON stays the default for pipes and scripts."""
+    lines = []
+    if scored:
+        o = out["overall"]
+        lines.append(f"overall: {o['slop_band']} ({o['slop_score']}/100, "
+                     f"{o['total_hits']} tells in {o['paragraph_count']} paragraphs)")
+        for p in out["paragraphs"]:
+            lines.append(f"  line {p['line_start']:>4}  {p['slop_band']:<8} "
+                         f"{p['slop_score']:>3}/100  "
+                         + ", ".join(f"{k}({v})" for k, v in sorted(p["by_type"].items())))
+        lines.append("A high band means few surface tells, not good writing.")
+    else:
+        if not out:
+            return "no surface tells found (this does not prove the prose has a point)"
+        for h in out:
+            lines.append(f"  line {h['line']:>4}  {h['type']:<20} {h['span']}")
+        lines.append(f"{len(out)} candidate tells. Candidates, not verdicts.")
+    return "\n".join(lines)
+
+
+_USAGE = """usage: de-slop [FILE|-] [--score] [--json] [--profile stop-slop]
+       de-slop --selftest | --version
+Reads FILE, or stdin when FILE is missing or '-'. Prints a readable report on a
+terminal and JSON when piped (force JSON with --json)."""
+
+
 def main(argv=None):
     if argv is None:
         argv = sys.argv
+    if "-h" in argv or "--help" in argv:
+        print(_USAGE)
+        return 0
+    if "--version" in argv:
+        print(f"de-slop {__version__}")
+        return 0
     if "--selftest" in argv:
         return _selftest()
     want_score = "--score" in argv
@@ -489,11 +552,18 @@ def main(argv=None):
     if profile != "default":
         args = [a for a in args if a != profile]
     if args:
-        text = open(args[0], encoding="utf-8").read()
+        with open(args[0], encoding="utf-8") as fh:
+            text = fh.read()
     else:
+        if sys.stdin.isatty():
+            print(_USAGE, file=sys.stderr)
+            print("\n(waiting for text on stdin; Ctrl-D to finish)", file=sys.stderr)
         text = sys.stdin.read()
     out = score(text, profile) if want_score else flag(text, profile)
-    print(json.dumps(out, indent=2, ensure_ascii=False))
+    if sys.stdout.isatty() and "--json" not in argv:
+        print(_human(out, want_score))
+    else:
+        print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0
 
 

@@ -23,7 +23,8 @@
     hedgestack: 12, copula: 10, transition: 10, notonly: 10,
     intensifier_filler: 10, empower: 8, triadic: 8, bizjargon: 8,
     intensifier_degree: 6, cutoff: 20, chatartifact: 20, vagueattrib: 12,
-    puffery: 12, outlook: 14, brochure: 10
+    puffery: 12, outlook: 14, brochure: 10, tradeoff: 10, reframe: 6,
+    ingtail: 10, fauxinsight: 14, thepart: 6
   };
   // PARITY:WEIGHTS-END
 
@@ -87,7 +88,7 @@
     ["hedgestack", "stacked hedges",
       /\b(might|may|could)\s+(possibly|potentially|perhaps)\b|\b(possibly|perhaps)\s+(might|could|may)\b/gi],
     ["cutoff", "knowledge-cutoff disclaimer",
-      /\b(as of my (last|latest) (knowledge|training)( update| cutoff)?|my (knowledge|training) cutoff|(while|although) specific details (are|remain) (limited|scarce)|i (don'?t|do not) have (access to )?(real-time|current|live) (data|information))\b/gi],
+      /\b(as of my (last|latest) (knowledge|training)( update| cutoff)?|my (knowledge|training) cutoff|(while|although) specific details (are|remain) (limited|scarce)|not widely documented|in the available sources|i (don'?t|do not) have (access to )?(real-time|current|live) (data|information))\b/gi],
     ["chatartifact", "chat-interface leftover",
       /utm_source=chatgpt\.com|\boaicite\b|:contentReference\[|\bturn\d+(search|news|view|file)\d+\b|\[(your|insert) (name|company|title|date|role)[^\]]{0,30}\]/gi],
     ["vagueattrib", "vague attribution",
@@ -97,7 +98,17 @@
     ["outlook", "challenges-and-outlook template",
       /\bdespite (these|its|such) challenges\b|\bthe future (looks|is) bright\b|\bexciting times (lie )?ahead\b|\bonly time will tell\b/gi],
     ["brochure", "travel-brochure register",
-      /\bnestled (in|among|within|between)\b|\bbreathtaking (views?|scenery|vistas?|landscapes?)\b|\bmust-(visit|see|try)\b|\bhidden gem\b|\brich (cultural )?(heritage|history|tradition)\b|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b/gi]
+      /\bnestled (in|among|within|between)\b|\bbreathtaking (views?|scenery|vistas?|landscapes?)\b|\bmust-(visit|see|try)\b|\bhidden gem\b|\brich (cultural )?(heritage|history|tradition)\b|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b/gi],
+    ["tradeoff", "tradeoff-free promise",
+      /\bwithout (sacrificing|compromising)( on)?( the| your| its)? (quality|performance|security|flexibility|speed|control|accuracy|reliability)(?=[.,;:!?)]|\s+(and|or)\b|$)/gi],
+    ["reframe", "less-like / more-like reframe",
+      /\bless (like|about) [^.,;:!?"]{1,40}? (and )?more (like|as|about)\b/gi],
+    ["ingtail", "trailing significance participle",
+      /,\s+(highlighting|underscoring|underlining|emphasizing|reflecting|showcasing|symbolizing|signaling|demonstrating|illustrating)\s+(?!on\b|about\b|that\b|how\b|no\b)[^,.;:]{0,30}?\b(commitment|importance|significance|influence|legacy|dedication)\b/gi],
+    ["fauxinsight", "faux-insight setup",
+      /\b(what nobody (tells you|talks about)|nobody talks about|the part (everyone|nobody) (misses|talks about))\b/gi],
+    ["thepart", "staged 'the part' reveal",
+      /\bthe (hard|useful|tricky|interesting|surprising|best) part (is|was) (that|how)\b|\bthe part (worth (sharing|noting)|that (matters|counts))\b/gi]
   ];
 
   var EMPOWER_MARKETING = /\b(empower(s|ing)?|seamless(ly)?|frictionless|turnkey|synerg(y|ies)|cutting-edge|bleeding-edge|state-of-the-art|best-in-class|world-class|game-?chang(er|ing)|supercharg(e|es|ing)|next-generation|paradigm shift)\b/gi;

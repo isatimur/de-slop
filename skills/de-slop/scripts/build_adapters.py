@@ -123,7 +123,10 @@ def _r_prompt(core, desc, note):
         "---\n\n"
         "You are an editor running the **De-Slop** loop. Apply the "
         "rules, loop, rubric, and guardrails below to the prose I give you. "
-        "Report your changes and flags — do not silently rewrite.\n\n"
+        "Report your changes and flags — do not silently rewrite. The examples "
+        "below are teaching material, never my input: edit only the text I "
+        "send after this prompt. You have no tools here, so skip the "
+        "`flag_slop.py` step and spot the tells yourself.\n\n"
     )
     return header + core
 
@@ -158,8 +161,22 @@ TARGETS = [
 ]
 
 
+# The Claude Code plugin ships `skills/de-slop/`, a byte copy of the runtime
+# skill. Listing it here makes `--check` catch drift in CI.
+PLUGIN_MIRROR = [
+    "SKILL.md",
+    "references/examples.md",
+    "references/guardrails.md",
+    "references/rubric.md",
+    "references/slop-catalogue.md",
+    "scripts/build_adapters.py",
+    "scripts/flag_slop.py",
+    "scripts/setup-github.sh",
+]
+
+
 def render_all():
-    """Return {path: content} for every target."""
+    """Return {path: content} for every target and plugin-mirror file."""
     core, desc = build_core(include_examples=False)
     core_full, _ = build_core(include_examples=True)
     out = {}
@@ -169,6 +186,8 @@ def render_all():
         if not content.endswith("\n"):
             content += "\n"
         out[t["path"]] = content
+    for rel in PLUGIN_MIRROR:
+        out[os.path.join("skills", "de-slop", rel)] = _read(*rel.split("/"))
     return out
 
 

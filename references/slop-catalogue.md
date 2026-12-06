@@ -58,6 +58,11 @@ candidates; the rubric (`rubric.md`) decides bands; this file explains the tells
 | Challenges-and-outlook | A stock closer: obstacles, then optimism | `outlook` | "Despite these challenges, the project continues to grow." |
 | Brochure register | Travel-copy adjectives standing in for facts | `brochure` | "Nestled in the heart of the old town…" |
 | Reader-moment closer | Orders the reader to feel the weight | `emphasis_crutch` | "Read that again." |
+| Tradeoff-free promise | Claims a gain with no cost, which is rarely true | `tradeoff` | "Move fast without sacrificing reliability." |
+| Less-like / more-like reframe | A stock contrast standing in for a description | `reframe` | "It feels less like a tool and more like a teammate." |
+| Trailing significance participle | A fact, then an interpretation the source never argued | `ingtail` | "…opened in 2019, highlighting its commitment to growth." |
+| Faux-insight setup | Promises a secret, then states the ordinary | `fauxinsight` | "What nobody tells you is that the queue is the product." |
+| Staged "the part" reveal | Builds a drumroll before a plain point; low weight | `thepart` | "The useful part is that it runs offline." |
 
 ### Harvested from stop-slop (and why ours differs)
 
@@ -98,6 +103,22 @@ without firing on honest prose. Each rule has clean near-miss samples in the
 corpus: "a cutoff of 30 days", "two critics, Ana and Wei", "plays no role in
 this bug", "let me know by Friday". The tells that need judgment are listed in
 the structural and judgment tables below.
+
+### Harvested from upstream pull requests (v0.6.0)
+
+The five rows from "Tradeoff-free promise" down, and the extra `cutoff` phrases
+("not widely documented", "in the available sources"), come from open and
+merged pull requests: avoid-ai-writing
+[#520](https://github.com/conorbronsdon/avoid-ai-writing/pull/520),
+[#549](https://github.com/conorbronsdon/avoid-ai-writing/pull/549) and
+[#562](https://github.com/conorbronsdon/avoid-ai-writing/pull/562); humanizer
+[#338](https://github.com/blader/humanizer/pull/338) and
+[#343](https://github.com/blader/humanizer/pull/343); stop-slop
+[#66](https://github.com/hardikpandya/stop-slop/pull/66). All are MIT. We
+turned down the rhythm and "burstiness" scripts (humanizer #365, #367, #370),
+because tuning sentence variance to beat detectors is evasion, not editing. We
+also turned down "allow added specifics" (#331) and the forum-voice reference
+(#353), because both add content.
 
 ### The `stop-slop` profile (opt-in interop)
 
@@ -159,6 +180,12 @@ every paragraph against the rubric rather than trusting the pre-flag.
 | **Overgeneralized sourcing** — one review becomes "reviewers", one case becomes "often" | Needs the source to check | Compare with the source; keep the count the source gives. |
 | **Clean slop** — an aphorism closing every paragraph, fragment pairs, "That's not X. That's Y." | Survives a wordlist pass by design | The second audit pass (SKILL.md step 5). |
 | **Reasoning leak** — "Let me think… I'll now…" in agent output | Overlaps honest narration | Cut narration of the writer's own process. |
+| **Concepts acting for the writer** — "Four propositions organize the argument" | Concrete actors ("the scheduler dispatches") are fine | Name the writer or the relation, or cut. |
+| **Invented label** — "the deadline friction", "the trust gap" used as if established | Coinages look like any noun phrase | Use the plain description the label stands for. |
+| **Colon reveal** — "The best part: it learns." | Colons are normal punctuation | State the point without the drumroll. |
+| **Importance after a concession** — "Though small, it shaped the field" | Needs the source to check | Keep only the influence the source supports. |
+| **Last line echoes the first** | Needs the whole piece | Cut the echo if the removal test passes. |
+| **Restating the other person** — "You mentioned that…", "As you said…" in a reply | Fine when it cites a named source | Answer instead of restating. |
 
 ## Structural and formatting tells (judge the document, not the paragraph)
 
@@ -175,6 +202,8 @@ not.
 | Emoji or arrow bullets | ✅ 🚀 → as list markers in prose documents | Plain markers |
 | Rule between every section | `---` after each heading block | Remove; headings already separate |
 | Recap section | A closing "Conclusion" or "Summary" restating the body | Delete it if the removal test passes |
+| Opening roadmap | "In this post we'll cover X, Y and Z" before any content | Delete it; start with X |
+| Payoff-promising title | "The one thing that changed how we ship" | Flag it; a new title is the author's call |
 | Uniform paragraph shape | Every paragraph runs claim → support → takeaway | Cut the takeaways first |
 | Repeated openers | Three sentences in a row start with the same subject | Merge or vary only where the meaning allows |
 | Mixed quote styles | Curly and straight quotes in one text | Weak alone; note it, don't convict |
