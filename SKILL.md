@@ -20,7 +20,7 @@ metadata:
 Turn AI-slop prose into writing that survives a hostile editor's red pen —
 without swapping one kind of slop for another.
 
-## Two hard rules (read first)
+## Hard rules (read first)
 
 1. **Fidelity over flair.** Preserve the original meaning and claims *exactly*.
    Only subtract hedging/filler and sharpen what is already there. Never inject
@@ -29,6 +29,12 @@ without swapping one kind of slop for another.
 2. **Flag hollow spans, don't fabricate.** Some prose is weak because it has no
    point to make — rewording cannot save it. Flag those. Do **not** invent a hot
    take to make them sound sharp.
+3. **Never strengthen.** Keep every claim exactly as strong as the source:
+   "helps reduce" stays "helps reduce", "designed to be scalable" stays
+   "designed to be scalable", "played a pivotal role in" becomes "played a role in", never "drove". Add no
+   date, number or fact from your own knowledge.
+4. **Leave good text alone.** Strong prose comes back byte-for-byte. Text inside
+   quotation marks, code, URLs and paths is never edited, even when it is slop.
 
 ## The loop
 
@@ -52,7 +58,9 @@ Some hits are **residue**, not style: `chatartifact` (citation markers,
 `utm_source=chatgpt.com`, `[Your Name]`) and assistant closers ("I hope this
 helps", "Would you like me to…"). Delete residue first; it carries no meaning.
 A `cutoff` disclaimer ("as of my last knowledge update") hides a missing
-source. Flag it so the human can supply the date or the source.
+source. Leave that sentence as written and flag it, so the human can supply the
+date or the source. Deleting the disclaimer would turn a dated guess into a
+flat fact.
 
 Optionally, `python3 scripts/flag_slop.py --score <file>` returns a per-paragraph
 `slop_band`. Treat it as a **surface-tell meter, not a humanness score**: it
@@ -88,10 +96,23 @@ by subtraction.
 section, the same shape in every paragraph. Change the format only when it
 belongs to the author you are editing for. Otherwise list the tells as flags.
 
-**7. Report — do not overwrite.** Return three things:
-- **Humanized text** — rewrites applied; hollow spans left intact.
-- **Change log** — per paragraph: `before-band → after-band` and what changed.
-- **Flags** — hollow spans + any span that hit the 3-pass cap.
+**7. Report — do not overwrite.** Use exactly these three headings, in this
+order:
+
+```
+## Humanized text
+<the full text with rewrites applied; hollow and flagged spans left as written>
+
+## Change log
+<per paragraph: before-band → after-band, and what changed>
+
+## Flags
+<hollow spans, unsupported sources or dates, structural tells, 3-pass caps; or "None.">
+```
+
+Put only the text under **Humanized text**: one version, no notes, no
+alternatives, no quote markers. If nothing changed, return the input as is.
+Explanations and options belong in the change log or the flags.
 
 The human or calling agent decides what to accept.
 

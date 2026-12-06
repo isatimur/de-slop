@@ -8,7 +8,7 @@
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-success.svg)](tests/check_no_deps.py)
 [![Star on GitHub](https://img.shields.io/github/stars/isatimur/de-slop?style=social)](https://github.com/isatimur/de-slop/stargazers)
 
-**Version 0.5.0** · stdlib-only, zero-dependency · [Website + free slop scorer](https://de-slop-ai.vercel.app/) · [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop) · [Changelog](CHANGELOG.md) · MIT
+**Version 0.6.0** · stdlib-only, zero-dependency · [Website + free slop scorer](https://de-slop-ai.vercel.app/) · [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop) · [Changelog](CHANGELOG.md) · MIT
 
 ## Two surfaces (read this first)
 
@@ -21,14 +21,18 @@ Install the skill when you want rewrites. Use the CLI when you want a fast, offl
 
 ## Install
 
-```bash
-npx skills add isatimur/de-slop
-```
+Pick the line for your tool. Each one is a single step.
 
-Installs into Claude Code, Cursor, Copilot, Gemini, Codex, Windsurf, and [60+ more
-agents](#install--one-command-60-agents) from one `SKILL.md`. Then say *"humanize
-this"*, *"de-slop this"*, or *"this reads like ChatGPT"*. For detect-only (no
-model), see the [CLI flagger](#cli-the-deterministic-flagger).
+| You use | Run |
+|---|---|
+| **Claude Code** (plugin, auto-updates) | `/plugin install de-slop --marketplace isatimur/de-slop` |
+| **Any agent** (Claude Code, Cursor, Copilot, Gemini, Codex, 60+ more) | `npx skills add isatimur/de-slop` |
+| **Any chatbot**, no install | paste [`adapters/PROMPT.md`](adapters/PROMPT.md), then your text |
+| **Terminal** detector, no model | `uvx --from git+https://github.com/isatimur/de-slop de-slop draft.md` |
+
+Then say *"humanize this"*, *"de-slop this"*, or *"this reads like ChatGPT"*.
+You get the same three-part report every time: **Humanized text**, **Change
+log**, **Flags**. Nothing is overwritten until you accept it.
 
 ## See it work
 
@@ -139,10 +143,14 @@ uvx --from git+https://github.com/isatimur/de-slop de-slop yourfile.md --score
 
 # install as a tool
 uv tool install git+https://github.com/isatimur/de-slop
-de-slop yourfile.md                 # JSON of flagged tells
+de-slop yourfile.md                 # flagged tells, one per line
 de-slop yourfile.md --score         # per-paragraph slop_band
 de-slop yourfile.md --profile stop-slop   # aggressive opt-in rules
+pbpaste | de-slop --score           # stdin works too
 ```
+
+On a terminal you get a readable report. Piped or with `--json`, you get JSON
+for scripts.
 
 `pipx install git+https://github.com/isatimur/de-slop` works
 identically. Or score text with no install at all in the
@@ -173,6 +181,10 @@ tests/                   # dev-only; omittable from a runtime install
   rewrite_eval.py        # fidelity rewrite-contract fixtures
   check_js_parity.py     # docs/slop.js must match flag_slop.py's rule inventory
   thresholds.json        # pass/fail gates
+evals/                   # model evals (on demand, need the claude CLI)
+  skill_eval.py          # runner + deterministic checks + fidelity/editor judges
+  cases.jsonl            # end-to-end cases (residue, cutoff, protected spans, …)
+  native/                # `claude plugin eval` cases: trigger, hollow flag, residue
 .github/workflows/ci.yml # self-test + eval + rewrite-contract + adapter-sync + parity, Python 3.9–3.13, no pip
 ```
 
@@ -198,10 +210,30 @@ python3 tests/eval.py                      # full detector eval against the corp
 python3 tests/rewrite_eval.py              # fidelity rewrite-contract fixtures
 python3 tests/check_no_deps.py             # confirm it's still stdlib-only
 python3 tests/check_js_parity.py           # docs/slop.js mirrors the Python rule set
-python3 scripts/build_adapters.py --check  # adapters are in sync with SKILL.md
+python3 scripts/build_adapters.py --check  # adapters + plugin copy in sync with source
 ```
 
 CI runs these on Python 3.9–3.13, no `pip install` step anywhere.
+
+### Model evals (judges)
+
+The gates above prove the detector and the fixtures. These prove what a model
+does when it follows the skill. They need the `claude` CLI and cost tokens, so
+they run on demand, not in CI.
+
+```bash
+python3 evals/skill_eval.py                 # 24 cases, runner + 2 judges on sonnet
+python3 evals/skill_eval.py --model haiku   # stress test: a small model must cope too
+python3 evals/skill_eval.py --mode skill    # through the installed skill, tools on
+claude plugin eval . --eval-dir evals/native   # native: skill trigger + with/without-plugin delta
+```
+
+`skill_eval.py` runs each case, parses the three-part report, and runs
+deterministic checks: protected spans survive, slop is gone, no invented tokens,
+no new detector hits, strong text unchanged. A **fidelity judge** then checks
+that no claim was added or lost, and an **editor judge** checks the decision,
+leftover tells and over-correction. A case passes only when every check and both
+judges pass. Scores per release are in [`PROOF.md`](PROOF.md).
 
 The detector also emits a per-paragraph **slop score** with
 `python3 scripts/flag_slop.py --score <file>`. That score measures *surface slop
