@@ -164,8 +164,8 @@ def _weight(text):
 
 def _flag_raised(report):
     flags = _norm(report["flags"])
-    return bool(flags) and not re.fullmatch(
-        r"[-*\s]*(none|no flags|n/?a|nothing( to flag)?)\.?", flags)
+    return bool(flags) and not re.match(
+        r"[-*\s]*(none\b|no flags\b|n/?a\b|nothing( to flag)?\b)", flags)
 
 
 def deterministic(case, report):
@@ -242,15 +242,17 @@ FULL TOOL REPORT:
 
 
 def _parse_json(text):
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        return {"pass": False, "score": 0, "issues": ["judge gave no JSON"]}
-    try:
-        d = json.loads(m.group(0))
-    except json.JSONDecodeError:
-        return {"pass": False, "score": 0, "issues": ["judge JSON invalid"]}
-    d["pass"] = bool(d.get("pass"))
-    return d
+    """First JSON object carrying a 'pass' key. Only a literal true passes."""
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"\{", text):
+        try:
+            d, _ = dec.raw_decode(text, m.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(d, dict) and "pass" in d:
+            d["pass"] = d.get("pass") is True  # "false"/"no" must not pass
+            return d
+    return {"pass": False, "score": 0, "issues": ["judge gave no usable JSON"]}
 
 
 def judge(case, report, raw, args):
