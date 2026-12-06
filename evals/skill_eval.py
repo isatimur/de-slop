@@ -139,7 +139,10 @@ def parse_report(raw):
         k = key.get(name)
         if k and not out[k]:
             out[k] = body
-    out["parsed"] = bool(marks) and "humanized" in [key.get(m[2]) for m in marks]
+    order = [key.get(m[2]) for m in marks]
+    firsts = [order.index(k) for k in ("humanized", "changelog", "flags")
+              if k in order]
+    out["parsed"] = len(firsts) == 3 and firsts == sorted(firsts)
     out["humanized"] = _strip_fences(out["humanized"])
     return out
 
@@ -173,7 +176,9 @@ def deterministic(case, report):
     hn = _norm(h)
     fails = []
     if not report["parsed"]:
-        fails.append("report has no 'Humanized text' section")
+        fails.append("report lacks Humanized text / Change log / Flags in order")
+    if case["input"].strip() and not h.strip():
+        fails.append("Humanized text is empty")
     for s in case.get("must_keep", []):
         if _norm(s) not in hn:
             fails.append(f"lost protected/required span: {s!r}")
