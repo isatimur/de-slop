@@ -6,7 +6,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest (26.04) ships no Python 3.9 for setup-python, and
+    # requires-python >= 3.9 is a promise this matrix proves.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
