@@ -61,3 +61,12 @@
 {"id": "clean-rw2-024", "text": "Cache invalidation here is a version bump on the key, not a delete-and-hope.", "expect": [], "band": "strong", "source": "real-world", "note": "cache strategy"}
 {"id": "clean-rw2-025", "text": "We keep the prompt in the repo and review changes to it like any other code.", "expect": [], "band": "strong", "source": "real-world", "note": "prompt as code"}
 {"id": "clean-rw2-026", "text": "The p95 target is 200ms; anything slower routes to the degraded read path.", "expect": [], "band": "strong", "source": "real-world", "note": "SLO with fallback"}
+{"id": "clean-v05-001", "text": "The knowledge base import has a cutoff of 30 days; older docs are skipped.", "expect": [], "band": "strong", "source": "synthetic", "note": "literal 'cutoff' must not fire cutoff"}
+{"id": "clean-v05-002", "text": "Analysts on the finance team export the report every Monday.", "expect": [], "band": "strong", "source": "synthetic", "note": "named group of analysts, no vague attribution"}
+{"id": "clean-v05-003", "text": "Two critics of the RFC, Ana and Wei, asked for a migration path.", "expect": [], "band": "strong", "source": "synthetic", "note": "named critics"}
+{"id": "clean-v05-004", "text": "Studies from the 2023 benchmark found a 12% regression on ARM.", "expect": [], "band": "strong", "source": "synthetic", "note": "sourced study with a number"}
+{"id": "clean-v05-005", "text": "The scheduler plays no role in this bug; the lock does.", "expect": [], "band": "strong", "source": "synthetic", "note": "literal 'role' must not fire puffery"}
+{"id": "clean-v05-006", "text": "Despite the timeout, the retry succeeded on the second attempt.", "expect": [], "band": "strong", "source": "synthetic", "note": "'despite' with a concrete event"}
+{"id": "clean-v05-007", "text": "The heart of the fix is a single mutex around the cache map.", "expect": [], "band": "strong", "source": "synthetic", "note": "'heart of' without brochure register"}
+{"id": "clean-v05-008", "text": "Let me know by Friday which option you prefer.", "expect": [], "band": "strong", "source": "synthetic", "note": "human 'let me know' with a deadline, not an assistant offer"}
+{"id": "clean-v05-009", "text": "Replace [name] in the template with the service name.", "expect": [], "band": "strong", "source": "synthetic", "note": "documented placeholder, not a leftover"}

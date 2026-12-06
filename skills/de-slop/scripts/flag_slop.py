@@ -29,7 +29,7 @@ import json
 import re
 import sys
 
-__version__ = "0.4.1"
+__version__ = "0.5.0"
 
 # (type, human-readable pattern, compiled regex) — case-insensitive.
 # Adding a rule? Give it a weight in _WEIGHTS and a corpus sample in tests/.
@@ -106,7 +106,7 @@ _RULES = [
                 r"|i'?ll be honest with you)\b", re.I)),
     ("emphasis_crutch", "emphasis crutch",
      re.compile(r"\b(let that sink in|make no mistake|this matters because|"
-                r"here'?s why (that|this) matters)\b", re.I)),
+                r"here'?s why (that|this) matters|read that again)\b", re.I)),
     ("metacommentary", "meta-commentary scaffolding",
      re.compile(r"\b(plot twist|spoiler( alert)?|let me walk you through|"
                 r"in this (section|post|article|chapter)[, ]+(we|i)'?ll|"
@@ -127,7 +127,9 @@ _RULES = [
                 r"happy to help|glad you asked|i'?d love to help|"
                 r"as an ai( language model)?|"
                 r"i hope (this (email|message) )?finds you well|"
-                r"i hope (you'?re|all is)( doing)? well)\b", re.I)),
+                r"i hope (you'?re|all is)( doing)? well|"
+                r"i hope this helps|would you like me to|"
+                r"let me know if you('?d like| would like| want| need)( me)? to)\b", re.I)),
     ("transformchain", "transformation chain",
      re.compile(r"\b(\w+) becomes? (\w+)[.,]\s+\2 becomes?\b", re.I)),
     ("correctivereveal", "corrective reveal / contrarian posturing",
@@ -141,6 +143,45 @@ _RULES = [
     ("hedgestack", "stacked hedges",
      re.compile(r"\b(might|may|could)\s+(possibly|potentially|perhaps)\b"
                 r"|\b(possibly|perhaps)\s+(might|could|may)\b", re.I)),
+    # --- harvested from blader/humanizer + conorbronsdon/avoid-ai-writing (MIT)
+    #     and Wikipedia:Signs of AI writing (paraphrased); see slop-catalogue.md ---
+    ("cutoff", "knowledge-cutoff disclaimer",
+     re.compile(r"\b(as of my (last|latest) (knowledge|training)( update| cutoff)?"
+                r"|my (knowledge|training) cutoff"
+                r"|(while|although) specific details (are|remain) (limited|scarce)"
+                r"|based on (the )?available information"
+                r"|i (don'?t|do not) have (access to )?(real-time|current|live) "
+                r"(data|information))\b", re.I)),
+    ("chatartifact", "chat-interface leftover",
+     re.compile(r"utm_source=chatgpt\.com|\boaicite\b|:contentReference\["
+                r"|\bturn\d+(search|news|view|file)\d+\b"
+                r"|\[(your|insert) (name|company|title|date|role)[^\]]{0,30}\]", re.I)),
+    ("vagueattrib", "vague attribution",
+     re.compile(r"\b(some )?(experts|observers|critics|analysts|commentators)"
+                r" (argue|say|suggest|note|have noted|believe|agree|warn)\b"
+                r"|\bindustry (reports|experts|observers) (suggest|say|indicate|show)\b"
+                r"|\bstudies (show|suggest|have shown)\b", re.I)),
+    ("puffery", "significance puffery",
+     re.compile(r"\bplay(s|ed|ing)? an? (pivotal|crucial|vital|significant) role\b"
+                r"|\bpivotal (moment|turning point)\b"
+                r"|\b(left|leaves|leaving) an? (indelible|lasting) mark\b"
+                r"|\bsetting the stage for\b"
+                r"|\b(marks|marking|marked) a (pivotal|significant|major) "
+                r"(moment|shift|milestone|turning point)\b"
+                r"|\bunderscor(es|ing) the (importance|significance|need)\b"
+                r"|\b(highlighting|emphasizing) the (importance|significance)\b"
+                r"|\ban enduring legacy\b", re.I)),
+    ("outlook", "challenges-and-outlook template",
+     re.compile(r"\bdespite (these|its|such) challenges\b"
+                r"|\bthe future (looks|is) bright\b"
+                r"|\bexciting times (lie )?ahead\b"
+                r"|\bonly time will tell\b", re.I)),
+    ("brochure", "travel-brochure register",
+     re.compile(r"\bnestled (in|among|within|between)\b|\bin the heart of\b"
+                r"|\bbreathtaking\b|\bmust-(visit|see|try)\b|\bhidden gem\b"
+                r"|\brich (cultural )?(heritage|history|tradition)\b"
+                r"|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b",
+                re.I)),
 ]
 
 # Aggressive, opt-in rules for `--profile stop-slop`: stop-slop bans these
@@ -172,6 +213,8 @@ _WEIGHTS = {
     "neglisting": 12, "transformchain": 14, "forcedcohesion": 12, "hedgestack": 12,
     "copula": 10, "transition": 10, "notonly": 10, "intensifier_filler": 10,
     "empower": 8, "triadic": 8, "bizjargon": 8, "intensifier_degree": 6,
+    "cutoff": 20, "chatartifact": 20, "vagueattrib": 12, "puffery": 12,
+    "outlook": 14, "brochure": 10,
 }
 
 
@@ -383,6 +426,12 @@ _SELFTEST = (
     "You can't have one without the other.\n"  # 23 forcedcohesion
     "The library boasts a clean API.\n"  # 24 copula
     "This might possibly be a memory leak.\n"  # 25 hedgestack
+    "As of my last knowledge update, the API was stable.\n"  # 26 cutoff
+    "Source: example.com/?utm_source=chatgpt.com\n"  # 27 chatartifact
+    "Experts argue the migration was rushed.\n"  # 28 vagueattrib
+    "The release played a pivotal role in adoption.\n"  # 29 puffery
+    "Despite these challenges, the project continues to grow.\n"  # 30 outlook
+    "The cafe is nestled in the heart of the old town.\n"  # 31 brochure
 )
 # absolute line numbers in _SELFTEST that must produce NO hit
 _CLEAN_LINES = {11, 13}
@@ -397,7 +446,8 @@ def _selftest():
                 "empower", "throatclear", "emphasis_crutch", "metacommentary",
                 "binarycontrast", "bizjargon", "neglisting", "assistantvoice",
                 "transformchain", "correctivereveal", "forcedcohesion",
-                "copula", "hedgestack"}
+                "copula", "hedgestack", "cutoff", "chatartifact",
+                "vagueattrib", "puffery", "outlook", "brochure"}
     missing = expected - types
     clean_line_hits = [h for h in hits if h["line"] in _CLEAN_LINES]
     # the degree-only line (12) must NOT contain a stronger tell than degree

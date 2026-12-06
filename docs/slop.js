@@ -22,7 +22,8 @@
     negparallel: 12, binarycontrast: 12, neglisting: 12, forcedcohesion: 12,
     hedgestack: 12, copula: 10, transition: 10, notonly: 10,
     intensifier_filler: 10, empower: 8, triadic: 8, bizjargon: 8,
-    intensifier_degree: 6
+    intensifier_degree: 6, cutoff: 20, chatartifact: 20, vagueattrib: 12,
+    puffery: 12, outlook: 14, brochure: 10
   };
   // PARITY:WEIGHTS-END
 
@@ -64,7 +65,7 @@
     ["throatclear", "throat-clearing opener",
       /\b(the uncomfortable truth is|it turns out(,| that)|let me be clear|the real (problem|question|issue|reason) (is|here)|can we talk about|i'?m going to be honest|i'?ll be honest with you)\b/gi],
     ["emphasis_crutch", "emphasis crutch",
-      /\b(let that sink in|make no mistake|this matters because|here'?s why (that|this) matters)\b/gi],
+      /\b(let that sink in|make no mistake|this matters because|here'?s why (that|this) matters|read that again)\b/gi],
     ["metacommentary", "meta-commentary scaffolding",
       /\b(plot twist|spoiler( alert)?|let me walk you through|in this (section|post|article|chapter)[, ]+(we|i)'?ll|as we'?ll see|i want to explore|you already know this,? but)\b/gi],
     ["binarycontrast", "binary-contrast cadence",
@@ -74,7 +75,7 @@
     ["bizjargon", "business-jargon idiom",
       /\b(circle back|double down|move the needle|low-hanging fruit|boil the ocean|take a step back|on the same page|moving forward|lean into|deep dive)\b/gi],
     ["assistantvoice", "assistant voice / sycophancy",
-      /\b(great question|good question|i'?d be happy to|i'?m happy to|happy to help|glad you asked|i'?d love to help|as an ai( language model)?|i hope (this (email|message) )?finds you well|i hope (you'?re|all is)( doing)? well)\b/gi],
+      /\b(great question|good question|i'?d be happy to|i'?m happy to|happy to help|glad you asked|i'?d love to help|as an ai( language model)?|i hope (this (email|message) )?finds you well|i hope (you'?re|all is)( doing)? well|i hope this helps|would you like me to|let me know if you('?d like| would like| want| need)( me)? to)\b/gi],
     ["transformchain", "transformation chain",
       /\b(\w+) becomes? (\w+)[.,]\s+\2 becomes?\b/gi],
     ["correctivereveal", "corrective reveal / contrarian posturing",
@@ -84,7 +85,19 @@
     ["copula", "copula avoidance / significance inflation",
       /\b(boasts|(serves|stands) as a (testament|reminder|symbol|cornerstone))\b/gi],
     ["hedgestack", "stacked hedges",
-      /\b(might|may|could)\s+(possibly|potentially|perhaps)\b|\b(possibly|perhaps)\s+(might|could|may)\b/gi]
+      /\b(might|may|could)\s+(possibly|potentially|perhaps)\b|\b(possibly|perhaps)\s+(might|could|may)\b/gi],
+    ["cutoff", "knowledge-cutoff disclaimer",
+      /\b(as of my (last|latest) (knowledge|training)( update| cutoff)?|my (knowledge|training) cutoff|(while|although) specific details (are|remain) (limited|scarce)|based on (the )?available information|i (don'?t|do not) have (access to )?(real-time|current|live) (data|information))\b/gi],
+    ["chatartifact", "chat-interface leftover",
+      /utm_source=chatgpt\.com|\boaicite\b|:contentReference\[|\bturn\d+(search|news|view|file)\d+\b|\[(your|insert) (name|company|title|date|role)[^\]]{0,30}\]/gi],
+    ["vagueattrib", "vague attribution",
+      /\b(some )?(experts|observers|critics|analysts|commentators) (argue|say|suggest|note|have noted|believe|agree|warn)\b|\bindustry (reports|experts|observers) (suggest|say|indicate|show)\b|\bstudies (show|suggest|have shown)\b/gi],
+    ["puffery", "significance puffery",
+      /\bplay(s|ed|ing)? an? (pivotal|crucial|vital|significant) role\b|\bpivotal (moment|turning point)\b|\b(left|leaves|leaving) an? (indelible|lasting) mark\b|\bsetting the stage for\b|\b(marks|marking|marked) a (pivotal|significant|major) (moment|shift|milestone|turning point)\b|\bunderscor(es|ing) the (importance|significance|need)\b|\b(highlighting|emphasizing) the (importance|significance)\b|\ban enduring legacy\b/gi],
+    ["outlook", "challenges-and-outlook template",
+      /\bdespite (these|its|such) challenges\b|\bthe future (looks|is) bright\b|\bexciting times (lie )?ahead\b|\bonly time will tell\b/gi],
+    ["brochure", "travel-brochure register",
+      /\bnestled (in|among|within|between)\b|\bin the heart of\b|\bbreathtaking\b|\bmust-(visit|see|try)\b|\bhidden gem\b|\brich (cultural )?(heritage|history|tradition)\b|\bvibrant (community|culture|city|neighbou?rhood|atmosphere)\b/gi]
   ];
 
   var EMPOWER_MARKETING = /\b(empower(s|ing)?|seamless(ly)?|frictionless|turnkey|synerg(y|ies)|cutting-edge|bleeding-edge|state-of-the-art|best-in-class|world-class|game-?chang(er|ing)|supercharg(e|es|ing)|next-generation|paradigm shift)\b/gi;

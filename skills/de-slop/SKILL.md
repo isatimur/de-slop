@@ -33,7 +33,10 @@ without swapping one kind of slop for another.
 ## The loop
 
 **0. Scope.** Work paragraph by paragraph. Skip code blocks, blockquotes,
-headings, and genuine lists.
+headings, and genuine lists. Leave the protected spans in
+`references/guardrails.md` unchanged: code, URLs, quoted speech, labelled
+examples. If the user asks only to check the text, run steps 0–3, then report
+bands and flags (**detect-only**).
 
 **1. Pre-flag.** Run the cheap deterministic pass to narrow attention:
 
@@ -44,6 +47,12 @@ python3 scripts/flag_slop.py <file>     # or: cat text | python3 scripts/flag_sl
 It returns JSON spans (hedge stems, listicle openers, em-dash density,
 "in today's…", filler intensifiers, etc.). These are **candidates, not
 verdicts** — you still judge every paragraph.
+
+Some hits are **residue**, not style: `chatartifact` (citation markers,
+`utm_source=chatgpt.com`, `[Your Name]`) and assistant closers ("I hope this
+helps", "Would you like me to…"). Delete residue first; it carries no meaning.
+A `cutoff` disclaimer ("as of my last knowledge update") hides a missing
+source. Flag it so the human can supply the date or the source.
 
 Optionally, `python3 scripts/flag_slop.py --score <file>` returns a per-paragraph
 `slop_band`. Treat it as a **surface-tell meter, not a humanness score**: it
@@ -64,13 +73,22 @@ anything?*
 **4. Rewrite** the rewordable ones, applying `references/guardrails.md`. Subtract
 the hedging, sharpen the existing claim, keep the meaning identical.
 
-**5. Self-score** the rewrite against the rubric again.
-- Reached **strong** → lock it in.
+**5. Self-score** the rewrite against the rubric again. Then run the
+**second audit**: ask "what still makes this read as AI?" and check the
+judgment-only tells in `references/slop-catalogue.md`. These are clean slop,
+synonym cycling, false ranges, -ing tails, and the closing moral. Fix them only
+by subtraction.
+- Reached **strong** and the audit finds nothing → lock it in.
 - Still below → iterate (back to step 4). **Maximum 3 passes total.**
 - After 3 passes still not strong → keep the best version and **flag it**
   ("couldn't reach strong — may need a real claim, not better words").
 
-**6. Report — do not overwrite.** Return three things:
+**6. Document pass.** Once per document, check the structural tells in
+`references/slop-catalogue.md`: bold-label bullets, Title Case headings, a recap
+section, the same shape in every paragraph. Change the format only when it
+belongs to the author you are editing for. Otherwise list the tells as flags.
+
+**7. Report — do not overwrite.** Return three things:
 - **Humanized text** — rewrites applied; hollow spans left intact.
 - **Change log** — per paragraph: `before-band → after-band` and what changed.
 - **Flags** — hollow spans + any span that hit the 3-pass cap.
@@ -94,4 +112,5 @@ The human or calling agent decides what to accept.
   and over-correction PASS/FAIL pairs. Consult when a rewrite is non-obvious.
 - `references/slop-catalogue.md` — the full taxonomy: every tell, why it reads as
   AI, the detector type that catches it (or why none can). The map of the
-  detector's blind spots.
+  detector's blind spots. Use its judgment-only table for step 5 and its
+  structural table for step 6.
