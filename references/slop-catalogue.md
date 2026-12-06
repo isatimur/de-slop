@@ -63,6 +63,7 @@ candidates; the rubric (`rubric.md`) decides bands; this file explains the tells
 | Trailing significance participle | A fact, then an interpretation the source never argued | `ingtail` | "…opened in 2019, highlighting its commitment to growth." |
 | Faux-insight setup | Promises a secret, then states the ordinary | `fauxinsight` | "What nobody tells you is that the queue is the product." |
 | Staged "the part" reveal | Builds a drumroll before a plain point; low weight | `thepart` | "The useful part is that it runs offline." |
+| Importance frame | Wraps a truism in "is an important part of" | `fillerframe` | "Testing is an important part of the development process." |
 
 ### Harvested from stop-slop (and why ours differs)
 

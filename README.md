@@ -8,7 +8,7 @@
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-success.svg)](tests/check_no_deps.py)
 [![Star on GitHub](https://img.shields.io/github/stars/isatimur/de-slop?style=social)](https://github.com/isatimur/de-slop/stargazers)
 
-**Version 0.6.0** · stdlib-only, zero-dependency · [Website + free slop scorer](https://de-slop-ai.vercel.app/) · [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop) · [Changelog](CHANGELOG.md) · MIT
+**Version 0.7.0** · stdlib-only, zero-dependency · [Website + free slop scorer](https://de-slop-ai.vercel.app/) · [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop) · [Changelog](CHANGELOG.md) · MIT
 
 ## Two surfaces (read this first)
 
@@ -185,6 +185,8 @@ evals/                   # model evals (on demand, need the claude CLI)
   skill_eval.py          # runner + deterministic checks + fidelity/editor judges
   cases.jsonl            # end-to-end cases (residue, cutoff, protected spans, …)
   native/                # `claude plugin eval` cases: trigger, hollow flag, residue
+  bench.py               # same harness, five competitor skills + a no-skill baseline
+  bench/LEADERBOARD.md   # latest benchmark table
 .github/workflows/ci.yml # self-test + eval + rewrite-contract + adapter-sync + parity, Python 3.9–3.13, no pip
 ```
 
@@ -234,6 +236,20 @@ no new detector hits, strong text unchanged. A **fidelity judge** then checks
 that no claim was added or lost, and an **editor judge** checks the decision,
 leftover tells and over-correction. A case passes only when every check and both
 judges pass. Scores per release are in [`PROOF.md`](PROOF.md).
+
+### Benchmark against other de-slop skills
+
+```bash
+python3 evals/bench.py        # de-slop vs humanizer, stop-slop, avoid-ai-writing, Zero Slop, unslop, no skill
+```
+
+Each skill is downloaded at a pinned commit and installed alone in a temp
+project. Every skill gets the same prompt, cases, checks and judges, with only
+the Skill, Read and Glob tools, so no competitor code runs. A neutral
+copy-editor judge with no house rules scores every output too, because the
+fidelity and editor judges encode de-slop's own rules. The table also logs
+whether the skill fired, cost per case, turns and seconds. Results:
+[`evals/bench/LEADERBOARD.md`](evals/bench/LEADERBOARD.md).
 
 The detector also emits a per-paragraph **slop score** with
 `python3 scripts/flag_slop.py --score <file>`. That score measures *surface slop

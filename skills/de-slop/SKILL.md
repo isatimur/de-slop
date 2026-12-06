@@ -33,8 +33,16 @@ without swapping one kind of slop for another.
    "helps reduce" stays "helps reduce", "designed to be scalable" stays
    "designed to be scalable", "played a pivotal role in" becomes "played a role in", never "drove". Add no
    date, number or fact from your own knowledge.
-4. **Leave good text alone.** Strong prose comes back byte-for-byte. Text inside
-   quotation marks, code, URLs and paths is never edited, even when it is slop.
+4. **Leave good text alone.** If a paragraph makes a specific claim and shows
+   no tell from the catalogue, copy it byte-for-byte. One em dash, a metaphor,
+   a contraction or a casual tone is not a tell. Text inside quotation marks,
+   code, URLs and paths is never edited, even when it is slop.
+5. **Delete, don't replace.** When you cut a stem ("Let's delve into"), put
+   nothing in its place: no "worth comparing", no "common", no milder praise. A
+   sentence that is only praise ("empowers teams to leverage cutting-edge
+   tooling"), next to a sentence that carries the real claim, goes entirely.
+   Then repair what the deletion broke: if the next sentence starts with "It",
+   name the subject again ("The platform runs…").
 
 ## The loop
 
@@ -76,9 +84,16 @@ anything?*
 
 **3. Triage** each paragraph below **strong**:
 - **Rewordable** — there's a real claim buried under hedging/filler → rewrite.
+  A plain truism counts: "Testing is an important part of the development
+  process that helps ensure quality" claims that testing helps ensure quality.
+  Trim the frame ("Testing helps ensure quality."). Keep the word that carries
+  the claim: "Documentation is an essential part of any software project"
+  becomes "Documentation is essential to software projects", not "is part of".
+  You may also flag it as generic, but do the trim.
 - **Hollow** — weak because there's no actual point → **flag, don't fabricate**.
 
-**4. Rewrite** the rewordable ones, applying `references/guardrails.md`. Subtract
+**4. Rewrite** the rewordable ones. Read `references/guardrails.md` before your
+first rewrite; it holds the fidelity rules the hard rules summarise. Subtract
 the hedging, sharpen the existing claim, keep the meaning identical.
 
 **5. Self-score** the rewrite against the rubric again. Then run the

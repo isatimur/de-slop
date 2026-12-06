@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Benchmark de-slop against other public de-slop skills on the same harness.
+
+Every contestant runs the same cases (evals/cases.jsonl + the rewrite
+fixtures), is scored by the same deterministic checks and the same two LLM
+judges (fidelity, editor) from evals/skill_eval.py, and gets the same prompt.
+
+How a contestant runs (the way a user would run it):
+  * a fresh temp project with ONLY that skill in .claude/skills/<name>/
+    (SKILL.md + references/), no user settings, no MCP;
+  * tools limited to Skill, Read, Glob, so the model can load the skill and
+    read its references, but no contestant code ever executes on this machine;
+  * the prompt names the skill, then the shared task and the shared output
+    layout (so report parsing is identical for everyone).
+A `baseline` contestant gets the same prompt with no skill installed.
+
+Competitor skills are downloaded at a pinned commit into evals/bench/.cache/
+(gitignored). They are MIT-licensed; nothing of theirs is committed here.
+
+Usage:
+    python3 evals/bench.py                          # all contestants, sonnet
+    python3 evals/bench.py --only de-slop,humanizer --cases e2e-puffery
+    python3 evals/bench.py --model haiku --judge-model sonnet
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, _HERE)
+
+import skill_eval as se  # noqa: E402
+
+_CACHE = os.path.join(_HERE, "bench", ".cache")
+_OUT = os.path.join(_HERE, "bench")
+
+# name, repo, pinned commit, skill dir inside the repo. repo=None = this repo.
+CONTESTANTS = [
+    {"name": "de-slop", "repo": None, "sha": None, "dir": "skills/de-slop"},
+    {"name": "humanizer", "repo": "blader/humanizer",
+     "sha": "a32f24407364", "dir": ""},
+    {"name": "stop-slop", "repo": "hardikpandya/stop-slop",
+     "sha": "8da1f030185b", "dir": ""},
+    {"name": "avoid-ai-writing", "repo": "conorbronsdon/avoid-ai-writing",
+     "sha": "76f901c5eb8b", "dir": "skills/avoid-ai-writing"},
+    {"name": "zero-slop", "repo": "manavmishra/ZeroSlop",
+     "sha": "d53bfa56278d", "dir": "skills/zero-slop"},
+    {"name": "unslop", "repo": "asavvin-pixel/unslop",
+     "sha": "5e6bac5891a2", "dir": ""},
+    {"name": "baseline", "repo": None, "sha": None, "dir": None},
+]
+
+TASK = """De-slop this text: remove AI-writing tells and keep the meaning.
+
+Reply in exactly this layout:
+## Humanized text
+<only the edited text, nothing else>
+## Change log
+<what you changed>
+## Flags
+<problems you could not fix without inventing facts, or "None.">
+
+Text:
+{text}
+"""
+
+
+# --- fetching ---------------------------------------------------------------
+
+def _full_sha(repo, sha):
+    return subprocess.run(["gh", "api", f"repos/{repo}/commits/{sha}", "--jq", ".sha"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def fetch(c):
+    """Return a local dir holding SKILL.md (+ references/) for contestant c."""
+    if c["dir"] is None:
+        return None
+    if c["repo"] is None:
+        return os.path.join(_ROOT, c["dir"])
+    dest = os.path.join(_CACHE, f"{c['name']}-{c['sha'][:12]}")
+    if os.path.exists(os.path.join(dest, "SKILL.md")):
+        return dest
+    sha = _full_sha(c["repo"], c["sha"])
+    blob = subprocess.run(["gh", "api", f"repos/{c['repo']}/tarball/{sha}"],
+                          capture_output=True, check=True).stdout
+    os.makedirs(dest, exist_ok=True)
+    prefix = c["dir"].strip("/") + "/" if c["dir"] else ""
+    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+        for m in tar.getmembers():
+            if not m.isfile():
+                continue
+            rel = m.name.split("/", 1)[1] if "/" in m.name else ""
+            if not rel.startswith(prefix):
+                continue
+            rel = rel[len(prefix):]
+            keep = rel == "SKILL.md" or (rel.startswith("references/")
+                                         and rel.endswith(".md"))
+            if not keep or ".." in rel.split("/"):
+                continue
+            out = os.path.join(dest, rel)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with tar.extractfile(m) as src, open(out, "wb") as fh:
+                fh.write(src.read())
+    if not os.path.exists(os.path.join(dest, "SKILL.md")):
+        raise RuntimeError(f"{c['name']}: no SKILL.md at {c['dir'] or 'repo root'}")
+    return dest
+
+
+def skill_name(skill_dir):
+    with open(os.path.join(skill_dir, "SKILL.md"), encoding="utf-8") as fh:
+        head = fh.read(4000)
+    m = re.search(r"^name:\s*['\"]?([\w.-]+)", head, re.M)
+    return m.group(1) if m else os.path.basename(skill_dir)
+
+
+# --- running ----------------------------------------------------------------
+
+FIRED = {}  # (contestant, case id) -> did the Skill tool run
+USAGE = {}  # (contestant, case id) -> {"cost": usd, "turns": n, "secs": s}
+
+
+def _parse_stream(out, key=None):
+    """Final text + tool names from `claude -p --output-format stream-json`."""
+    text, tools = "", []
+    for line in out.splitlines():
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") == "assistant":
+            for block in ev.get("message", {}).get("content", []):
+                if block.get("type") == "tool_use":
+                    tools.append(block.get("name"))
+        elif ev.get("type") == "result":
+            text = ev.get("result") or ""
+            if key:
+                USAGE[key] = {"cost": ev.get("total_cost_usd") or 0.0,
+                              "turns": ev.get("num_turns") or 0,
+                              "secs": (ev.get("duration_ms") or 0) / 1000}
+    return text, tools
+
+
+def make_runner(contestant, skill_dir, model):
+    name = skill_name(skill_dir) if skill_dir else None
+
+    def run(case, _args):
+        with tempfile.TemporaryDirectory(prefix="de-slop-bench-") as tmp:
+            os.makedirs(os.path.join(tmp, ".claude", "skills"))
+            lead = ""
+            if skill_dir:
+                shutil.copytree(skill_dir, os.path.join(tmp, ".claude", "skills", name))
+                lead = f"Use the `{name}` skill for this task.\n\n"
+            prompt = lead + TASK.replace("{text}", case["input"])
+            cmd = ["claude", "-p", "--model", model, "--setting-sources", "project",
+                   "--strict-mcp-config", "--no-session-persistence",
+                   "--allowedTools", "Skill,Read,Glob", "--max-turns", "12",
+                   "--output-format", "stream-json", "--verbose"]
+            key = (contestant, case["id"])
+            text, tools = _parse_stream(se._call(cmd, prompt, cwd=tmp, timeout=900), key)
+            FIRED[(contestant, case["id"])] = "Skill" in tools
+            return text
+    return run
+
+
+_READER = """You are an experienced human copy editor. You do not know which tool
+produced this edit and you have no house rules. Compare ORIGINAL and EDITED.
+Score 0-10: does EDITED read like a skilled human editor wrote it, with the
+meaning intact? Reward plain, natural prose; penalise leftover AI tells,
+added or lost facts, and edits that are louder or stiffer than needed. If the
+original was already fine, leaving it alone is the best edit.
+Reply with ONE JSON object only: {"pass": true|false, "score": 0-10, "issues": []}
+
+ORIGINAL:
+<<<{input}>>>
+
+EDITED:
+<<<{edited}>>>
+"""
+
+
+def reader_judge(case, res, model):
+    prompt = _READER.replace("{input}", case["input"]).replace(
+        "{edited}", res.get("humanized") or "(empty)")
+    try:
+        return se._parse_json(se._call(se._claude_cmd(model), prompt))
+    except Exception as e:  # noqa: BLE001
+        return {"pass": False, "score": 0, "issues": [str(e)]}
+
+
+# --- scoring ----------------------------------------------------------------
+
+_CATS = [("format", "report lacks"), ("empty", "is empty"),
+         ("invented", "invented token"), ("lost span", "lost protected"),
+         ("kept slop", "kept slop"), ("new tells", "more detector hits"),
+         ("changed strong", "strong prose was changed"),
+         ("missed flag", "expected a flag")]
+
+
+def summarise(name, results):
+    n = len(results)
+    j = lambda r, k: r.get("judges", {}).get(k, {})  # noqa: E731
+    s = {"name": name, "n": n,
+         "pass": sum(r["passed"] for r in results),
+         "checks": sum(not r.get("checks") and not r.get("error") for r in results),
+         "fidelity": sum(bool(j(r, "fidelity").get("pass")) for r in results),
+         "editor": sum(bool(j(r, "editor").get("pass")) for r in results),
+         "errors": sum(bool(r.get("error")) for r in results)}
+    scores = [float(j(r, "fidelity").get("score", 0) or 0) for r in results]
+    s["fid_mean"] = sum(scores) / max(n, 1)
+    scores = [float(j(r, "editor").get("score", 0) or 0) for r in results]
+    s["ed_mean"] = sum(scores) / max(n, 1)
+    scores = [float(r.get("reader", {}).get("score", 0) or 0) for r in results]
+    s["reader_mean"] = sum(scores) / max(n, 1)
+    s["fired"] = sum(bool(r.get("skill_fired")) for r in results)
+    for k in ("cost", "turns", "secs"):
+        vals = [r.get("usage", {}).get(k, 0) or 0 for r in results]
+        s[f"{k}_mean"] = sum(vals) / max(n, 1)
+    for label, needle in _CATS:
+        s[label] = sum(any(needle in c for c in r.get("checks", [])) for r in results)
+    for d in ("reword", "flag", "unchanged"):
+        sub = [r for r in results if r["decision"] == d]
+        s[f"by_{d}"] = f"{sum(r['passed'] for r in sub)}/{len(sub)}"
+    return s
+
+
+def leaderboard(summaries, meta):
+    rows = sorted(summaries, key=lambda s: (-s["pass"], -s["fid_mean"]))
+    out = [f"# de-slop benchmark — {meta['date']}", "",
+           f"Runner `{meta['model']}`, judges `{meta['judge_model']}`, "
+           f"{rows[0]['n']} cases, one run each. Same prompt, checks and judges "
+           "for every contestant; each skill installed alone in a temp project "
+           "with Skill/Read/Glob tools only.", "",
+           "**Pass** needs every deterministic check plus the fidelity and editor "
+           "judges. Those judges encode de-slop's own rules (no invented "
+           "claims, flag hollow text), so they favour de-slop's approach. The "
+           "**Reader** column is a neutral copy-editor judge with no house rules; "
+           "it does not gate.", "",
+           "| Rank | Skill | Pass | Checks | Fidelity | Editor | Fid. mean | "
+           "Ed. mean | Reader mean | reword | flag | unchanged | Skill fired | "
+           "$/case | turns | secs |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for i, s in enumerate(rows, 1):
+        n = s["n"]
+        fired = "n/a" if s["name"] == "baseline" else f"{s['fired']}/{n}"
+        out.append(f"| {i} | {s['name']} | **{s['pass']}/{n}** | {s['checks']}/{n} | "
+                   f"{s['fidelity']}/{n} | {s['editor']}/{n} | {s['fid_mean']:.1f} | "
+                   f"{s['ed_mean']:.1f} | {s['reader_mean']:.1f} | {s['by_reword']} | "
+                   f"{s['by_flag']} | {s['by_unchanged']} | {fired} | "
+                   f"{s['cost_mean']:.3f} | {s['turns_mean']:.1f} | {s['secs_mean']:.0f} |")
+    out += ["", "## Where each skill failed the deterministic checks", "",
+            "| Skill | " + " | ".join(l for l, _ in _CATS) + " | errors |",
+            "|---|" + "---|" * (len(_CATS) + 1)]
+    for s in rows:
+        out.append(f"| {s['name']} | " + " | ".join(str(s[l]) for l, _ in _CATS)
+                   + f" | {s['errors']} |")
+    out += ["", "## Read this before quoting the table", "",
+            "- **Home advantage.** de-slop's rules were tuned against these same "
+            "cases, and the gating judges encode its philosophy (fidelity first, "
+            "flag instead of invent). Other skills optimise for other goals, such "
+            "as voice or fluency. The Reader column is the fairer cross-skill "
+            "signal.",
+            "- **One run each.** LLM judges vary between runs; a gap of one or two "
+            "cases is noise. Rerun before drawing a close call.",
+            "- **`rewrite-already-strong`** fails for every skill: all of them read "
+            "\"isn't free — it's…\" as a tell. The case is contested, not settled.",
+            "- **Cost** is the runner model only (judges excluded), from Claude "
+            "Code's own usage report."]
+    out += ["", "Pinned commits: " + ", ".join(
+        f"{c['name']} `{c['repo']}@{c['sha'][:12]}`" for c in CONTESTANTS if c["repo"])]
+    return "\n".join(out) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--judge-model", default="sonnet")
+    ap.add_argument("--only", help="comma-separated contestant names")
+    ap.add_argument("--cases", help="comma-separated case ids")
+    ap.add_argument("--jobs", type=int, default=6)
+    ap.add_argument("--merge", help="earlier results JSON; keep its contestants "
+                    "that this run does not redo, and write the leaderboard")
+    args = ap.parse_args(argv)
+    args.no_judges, args.judge_cmd = False, None  # what se.judge() reads
+
+    contestants = CONTESTANTS
+    if args.only:
+        want = set(args.only.split(","))
+        contestants = [c for c in CONTESTANTS if c["name"] in want]
+    cases = se.load_cases()
+    if args.cases:
+        want = set(args.cases.split(","))
+        cases = [c for c in cases if c["id"] in want]
+
+    jobs = []
+    for c in contestants:
+        runner = make_runner(c["name"], fetch(c), args.model)
+        jobs += [(c["name"], case, runner) for case in cases]
+    print(f"{len(contestants)} contestants x {len(cases)} cases = {len(jobs)} runs")
+
+    def one(name, case, runner):
+        res = se.evaluate(case, args, runner)
+        res["skill_fired"] = FIRED.get((name, case["id"]), False)
+        res["usage"] = USAGE.get((name, case["id"]), {})
+        if not res.get("error"):
+            res["reader"] = reader_judge(case, res, args.judge_model)
+        return res
+
+    results = {c["name"]: [] for c in contestants}
+    with cf.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futs = {pool.submit(one, name, case, runner): name
+                for name, case, runner in jobs}
+        for f in cf.as_completed(futs):
+            results[futs[f]].append(f.result())
+
+    if args.merge:
+        with open(args.merge, encoding="utf-8") as fh:
+            old = json.load(fh)["results"]
+        for name, rs in old.items():
+            if name not in results and not any(r.get("error") for r in rs):
+                results[name] = rs
+    meta = {"date": dt.date.today().isoformat(), "model": args.model,
+            "judge_model": args.judge_model}
+    summaries = [summarise(name, rs) for name, rs in results.items()]
+    md = leaderboard(summaries, meta)
+    print(md)
+    os.makedirs(os.path.join(_OUT, "results"), exist_ok=True)
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    with open(os.path.join(_OUT, "results", f"{stamp}.json"), "w", encoding="utf-8") as fh:
+        json.dump({"meta": meta, "summaries": summaries, "results": results}, fh, indent=2)
+    complete = len(results) == len(CONTESTANTS) and not any(
+        r.get("error") for rs in results.values() for r in rs)
+    if not args.cases and complete:
+        with open(os.path.join(_OUT, "LEADERBOARD.md"), "w", encoding="utf-8") as fh:
+            fh.write(md)
+    elif not args.cases:
+        print("leaderboard NOT written: some contestants are missing or errored")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
