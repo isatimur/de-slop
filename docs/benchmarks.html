@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Humanizer skill benchmark — de-slop vs humanizer, stop-slop and others</title>
+<meta name="description" content="Six AI-writing skills and a no-skill baseline, run on the same 27 cases with the same prompt, checks and judges. Results, per-skill failures, method, caveats and the command to rerun it." />
+<meta name="keywords" content="humanizer benchmark, AI humanizer comparison, de-slop benchmark, stop-slop, humanizer skill, avoid-ai-writing, Claude skill eval, LLM as judge" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="canonical" href="https://de-slop-ai.vercel.app/benchmarks" />
+<meta property="og:title" content="Humanizer skill benchmark — 6 skills, 27 cases, same judges" />
+<meta property="og:description" content="de-slop, zero-slop, avoid-ai-writing, stop-slop, humanizer, unslop and a no-skill baseline on the same test set. Three skills scored below using no skill." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://de-slop-ai.vercel.app/benchmarks" />
+<meta property="og:image" content="https://de-slop-ai.vercel.app/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://de-slop-ai.vercel.app/og-image.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Humanizer skill benchmark: de-slop vs humanizer, stop-slop and others",
+  "description": "Six AI-writing skills and a no-skill baseline on the same 27 cases, prompt, checks and judges.",
+  "datePublished": "2026-12-06",
+  "author": { "@type": "Person", "name": "Timur Isachenko" },
+  "mainEntityOfPage": "https://de-slop-ai.vercel.app/benchmarks",
+  "publisher": { "@type": "Organization", "name": "de-slop" }
+}
+</script>
+<style>
+  :root{
+    --paper:#ece5d6;--paper-card:#f4efe4;--paper-deep:#e3dac6;--ink:#1b1813;
+    --ink-soft:#544c40;--ink-faint:#8a8070;--red:#c5362a;--red-deep:#97271d;--blue:#2c4a5a;
+    --rule:rgba(27,24,19,.13);--rule-strong:rgba(27,24,19,.26);
+    --display:"Fraunces",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--red);color:var(--paper-card)}
+  a{color:var(--red-deep)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 26px}
+  header.bar{border-bottom:1px solid var(--rule);position:sticky;top:0;background:rgba(236,229,214,.94);backdrop-filter:blur(6px);z-index:10}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-family:var(--mono);font-weight:500;font-size:15px;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+  .bar nav a{font-family:var(--mono);font-size:13px;color:var(--ink-soft);text-decoration:none;margin-left:22px}
+  .crumb{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:42px 0 0}
+  h1{font-family:var(--display);font-weight:900;font-size:clamp(34px,6vw,58px);line-height:1;letter-spacing:-.025em;margin:14px 0 0}
+  h1 .ital{font-style:italic;font-weight:500}
+  .lede{font-size:22px;line-height:1.45;color:var(--ink-soft);margin:24px 0 0;max-width:48ch}
+  .meta{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);margin:18px 0 0}
+  h2{font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.02em;margin:54px 0 14px}
+  p{margin:14px 0;color:var(--ink)}
+  p.note{color:var(--ink-soft);font-size:16.5px}
+  section{padding:8px 0;border-top:1px solid var(--rule);margin-top:30px}
+  ul{margin:14px 0 14px 4px;list-style:none}
+  li{padding:9px 0 9px 16px;border-left:2.5px solid var(--red);margin-bottom:10px;color:var(--ink-soft)}
+  li b{color:var(--ink);font-weight:600}
+  code,pre{font-family:var(--mono);font-size:14px;background:var(--paper-deep);border-radius:2px}
+  code{padding:1px 5px}
+  pre{padding:16px 18px;overflow-x:auto;line-height:1.5;margin:14px 0}
+  .scroll{overflow-x:auto;margin:22px 0}
+  table{width:100%;border-collapse:collapse;font-size:15.5px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:middle;white-space:nowrap}
+  thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--rule-strong);font-weight:500}
+  td.num{font-family:var(--mono);font-size:14px;color:var(--ink-soft)}
+  td.rank{font-family:var(--mono);color:var(--ink-faint);width:2ch}
+  td.name a{color:var(--ink);text-decoration:none;font-weight:600}
+  tr.us td.name a{color:var(--red-deep)}
+  tr.base td.name{font-style:italic;color:var(--ink-soft)}
+  tr.base td{background:rgba(44,74,90,.06)}
+  .barcell{min-width:200px}
+  .bar-o{position:relative;height:20px;background:var(--paper-deep);border-radius:2px}
+  .bar-i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:2px}
+  tr.us .bar-i{background:var(--red)}
+  tr.base .bar-i{background:var(--blue)}
+  .bar-l{position:absolute;right:8px;top:0;line-height:20px;font-family:var(--mono);font-size:12px;color:var(--paper-card)}
+  .legend{font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);margin-top:-8px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:20px 0}
+  .card{background:var(--paper-card);border:1px solid var(--rule);padding:16px 18px;border-radius:3px}
+  .card h3{font-size:19px;font-weight:600;margin:0 0 6px}
+  .card h3 small{font-family:var(--mono);font-size:12px;color:var(--ink-faint);font-weight:400;margin-left:6px}
+  .card p{font-size:15.5px;color:var(--ink-soft);margin:0}
+  .callout{background:var(--paper-card);border-left:4px solid var(--red);padding:16px 20px;margin:24px 0}
+  .callout p{margin:6px 0;color:var(--ink-soft)}
+  .callout b{color:var(--ink)}
+  .cta{display:inline-block;font-family:var(--mono);font-size:14px;background:var(--ink);color:var(--paper-card);text-decoration:none;padding:13px 22px;border-radius:3px;box-shadow:5px 5px 0 var(--red);margin:10px 14px 10px 0}
+  footer{border-top:2px solid var(--ink);margin-top:60px;padding:36px 0 60px;font-family:var(--mono);font-size:12.5px;color:var(--ink-faint)}
+  footer a{color:var(--ink-soft);text-decoration:none;margin-right:20px}
+  @media (max-width:620px){.bar nav a.hideph{display:none}.barcell{min-width:140px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="dot"></span>de-slop</a>
+    <nav><a class="hideph" href="/#tool">Score your text</a><a href="/#install">Install</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumb"><a href="/" style="color:inherit">Home</a> › Benchmarks</p>
+  <h1>Six humanizer skills, <span class="ital">one test</span></h1>
+  <p class="lede">Same 27 cases, same prompt, same checks, same judges. Each skill ran alone in an empty project. A no-skill baseline ran beside them.</p>
+  <p class="meta">Run 2026-12-06 · de-slop v0.7.0 · runner and judges: Claude Sonnet · one run per case</p>
+
+  <div class="callout">
+    <p><b>Read the caveats before you quote this.</b> We wrote de-slop and tuned it on these cases. The two gating judges use de-slop's rules. The <b>Reader</b> column is a neutral judge with no house rules; it is the fairer signal. <a href="#caveats">All caveats ↓</a></p>
+  </div>
+
+  <section>
+    <h2>Results</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Skill</th><th>Pass (of 27)</th><th>Reader /10</th><th>Fidelity /10</th><th>Editor /10</th><th>$ / case</th></tr>
+        </thead>
+        <tbody>
+          <tr class="us"><td class="rank">1</td><td class="name"><a href="https://github.com/isatimur/de-slop">de-slop</a></td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:96.3%"><span class="bar-l">26</span></div></div></td>
+            <td class="num">8.6</td><td class="num">9.8</td><td class="num">9.0</td><td class="num">0.041</td></tr>
+          <tr><td class="rank">2</td><td class="name"><a href="https://github.com/manavmishra/ZeroSlop">zero-slop</a></td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:85.2%"><span class="bar-l">23</span></div></div></td>
+            <td class="num">8.5</td><td class="num">9.7</td><td class="num">8.0</td><td class="num">0.052</td></tr>
+          <tr><td class="rank">3</td><td class="name"><a href="https://github.com/conorbronsdon/avoid-ai-writing">avoid-ai-writing</a></td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:85.2%"><span class="bar-l">23</span></div></div></td>
+            <td class="num">8.3</td><td class="num">9.5</td><td class="num">8.3</td><td class="num">0.154</td></tr>
+          <tr class="base"><td class="rank">4</td><td class="name">no skill (baseline)</td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:70.4%"><span class="bar-l">19</span></div></div></td>
+            <td class="num">7.8</td><td class="num">8.8</td><td class="num">7.5</td><td class="num">0.026</td></tr>
+          <tr><td class="rank">5</td><td class="name"><a href="https://github.com/hardikpandya/stop-slop">stop-slop</a></td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:55.6%"><span class="bar-l">15</span></div></div></td>
+            <td class="num">7.5</td><td class="num">8.2</td><td class="num">6.4</td><td class="num">0.033</td></tr>
+          <tr><td class="rank">6</td><td class="name"><a href="https://github.com/blader/humanizer">humanizer</a></td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:51.9%"><span class="bar-l">14</span></div></div></td>
+            <td class="num">7.1</td><td class="num">7.8</td><td class="num">6.7</td><td class="num">0.074</td></tr>
+          <tr><td class="rank">7</td><td class="name"><a href="https://github.com/asavvin-pixel/unslop">unslop</a></td>
+            <td class="barcell"><div class="bar-o"><div class="bar-i" style="width:40.7%"><span class="bar-l">11</span></div></div></td>
+            <td class="num">7.1</td><td class="num">7.2</td><td class="num">6.7</td><td class="num">0.053</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><b>Pass</b> = every deterministic check + fidelity judge + editor judge. Scores are means over 27 cases. Cost is the runner only.</p>
+    <p>The surprise is row 4. With no skill at all, Sonnet passes 19 of 27. Three skills score below that line: they invent facts, drop protected text, or rewrite prose that was already fine.</p>
+  </section>
+
+  <section>
+    <h2>Where each skill lost points</h2>
+    <div class="cards">
+      <div class="card"><h3>de-slop <small>26/27</small></h3><p>Lost only the contested "already strong" case, which every skill fails. 7/7 on flagging hollow text.</p></div>
+      <div class="card"><h3>zero-slop <small>23/27</small></h3><p>Close on the neutral Reader score (8.5). Loses on the editor judge, which failed four of its rewrites.</p></div>
+      <div class="card"><h3>avoid-ai-writing <small>23/27</small></h3><p>Strong and careful, and the most thorough. Also the most expensive: about 4× de-slop per case and twice the time.</p></div>
+      <div class="card"><h3>stop-slop <small>15/27</small></h3><p>Changed 3 of 4 already-good texts and lost a protected span. Flagged 4 of 7 hollow cases.</p></div>
+      <div class="card"><h3>humanizer <small>14/27</small></h3><p>Built to always rewrite toward a voice. Flagged 2 of 7 hollow cases. The fidelity judge passed 18 of 27.</p></div>
+      <div class="card"><h3>unslop <small>11/27</small></h3><p>Flagged 0 of 7 hollow cases. Changed 3 of 4 already-good texts and lost a protected span.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The test</h2>
+    <ul>
+      <li><b>27 cases</b> in three kinds: 16 to reword, 7 hollow passages to flag rather than fill, 4 already-good texts to leave alone. They include chat residue, puffery, vague attribution, protected code and quotes, an embedded instruction, and over-correction traps.</li>
+      <li><b>Same install for every skill:</b> its SKILL.md and references/ in <code>.claude/skills/</code> of a fresh temp project. Only the Skill, Read and Glob tools exist. The prompt names the skill; a run where it does not fire counts as an error.</li>
+      <li><b>Deterministic checks:</b> report format, empty output, invented numbers or names, lost protected spans, kept slop, new tells, changed strong prose, missed flag.</li>
+      <li><b>Three judges:</b> a fidelity judge (meaning kept, nothing invented), an editor judge with gold reference outputs, and a neutral Reader judge with no house rules. The first two gate the pass; the Reader does not.</li>
+      <li><b>Pinned commits</b> for every competitor, so the run is repeatable.</li>
+    </ul>
+  </section>
+
+  <section id="caveats">
+    <h2>Caveats</h2>
+    <ul>
+      <li><b>Home advantage.</b> de-slop's rules were tuned against these same cases. The gating judges encode its philosophy: fidelity first, flag instead of invent. Other skills aim at other goals, such as voice or fluency.</li>
+      <li><b>House format.</b> The shared output layout and the rule that a flag case needs a non-empty Flags section come from de-slop. Skills built to always rewrite (humanizer, unslop) lose the flag cases by design. The "new tells" check uses de-slop's detector.</li>
+      <li><b>Footprint.</b> In this run de-slop also had its <code>scripts/</code> folder installed. No tool could run it. The harness now installs every skill the same way.</li>
+      <li><b>Two sessions.</b> A usage limit cut the first session short; zero-slop, unslop and the baseline were rerun in a second session with the same model and cases.</li>
+      <li><b>One run each.</b> LLM judges vary between runs. A gap of one or two cases is noise.</li>
+      <li><b>One contested case.</b> Every skill fails <code>rewrite-already-strong</code>: all read "isn't free — it's…" as a tell.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Run it yourself</h2>
+    <p>You need the Claude Code CLI and the GitHub CLI. A full run is 189 model calls plus judges.</p>
+<pre>git clone https://github.com/isatimur/de-slop && cd de-slop
+python3 evals/bench.py                      # all skills, all cases
+python3 evals/bench.py --only de-slop,humanizer --cases e2e-puffery</pre>
+    <p class="note">Pinned commits: humanizer <code>a32f244</code>, stop-slop <code>8da1f03</code>, avoid-ai-writing <code>76f901c</code>, zero-slop <code>d53bfa5</code>, unslop <code>5e6bac5</code>. The raw table is in <a href="https://github.com/isatimur/de-slop/blob/main/evals/bench/LEADERBOARD.md">LEADERBOARD.md</a>; the harness is <a href="https://github.com/isatimur/de-slop/blob/main/evals/bench.py">evals/bench.py</a>. To add a skill, add one line to <code>CONTESTANTS</code>.</p>
+    <p style="margin-top:26px">
+      <a class="cta" href="/#install">Install de-slop →</a>
+      <a class="cta" style="background:var(--paper-card);color:var(--ink);box-shadow:5px 5px 0 var(--rule-strong)" href="/ai-slop-vs-over-correction">Why humanizers make it worse</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="/">Home</a>
+    <a href="/ai-slop">What is AI slop?</a>
+    <a href="/humanize-ai-text">Humanize AI text</a>
+    <a href="/ai-slop-vs-over-correction">Slop vs over-correction</a>
+    <a href="https://github.com/isatimur/de-slop">GitHub</a>
+    <br><br>MIT © Timur Isachenko · de-slop · Competitor skills belong to their authors.
+  </div>
+</footer>
+</body>
+</html>
