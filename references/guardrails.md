@@ -38,6 +38,25 @@ Do not introduce any of:
 These are slop in a different costume. The bar is a *thinking* author, not a
 *loud* one.
 
+## The over-correction ceiling
+
+Other humanizers advise you to "vary sentence length", "open with a scene",
+"address the reader as you", or "leave the ending open". Each of these adds
+content or personality, so take only the subtractive half: delete the moral,
+delete the recap, delete the staged opener. Adding the scene or the "you" is
+not allowed.
+
+A rewrite can also overshoot. Signs it has: sentence lengths so uneven they
+read as a style, every connective cut until the logic jumps, every sentence
+stripped to a fragment. Plain prose has some rhythm and some connectives.
+Keep the ones that carry logic ("because", "so", "but").
+
+## Protected spans
+
+Never change these: code, inline code, file paths, URLs and link targets,
+YAML or JSON, quoted speech, and text labelled as an example. If the document
+is about slop, the slop it quotes is evidence, not a defect.
+
 ## Idempotence
 
 - If a paragraph already scores **strong**, return it unchanged. The skill must do

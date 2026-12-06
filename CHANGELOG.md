@@ -4,6 +4,32 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] — 2026-12-06
+
+Harvest from the other public humanizer skills: blader/humanizer (MIT),
+conorbronsdon/avoid-ai-writing (MIT), and Wikipedia: Signs of AI writing
+(CC BY-SA, paraphrased).
+
+### Added
+- **Six detector rules**: `cutoff` (knowledge-cutoff disclaimers),
+  `chatartifact` (oaicite markers, `utm_source=chatgpt.com`, `[Your Name]`),
+  `vagueattrib` ("experts argue"), `puffery` ("played a pivotal role"),
+  `outlook` ("despite these challenges"), `brochure` ("nestled in the heart of").
+  Mirrored in `docs/slop.js`.
+- `assistantvoice` now catches closers and offers ("I hope this helps",
+  "Would you like me to…"). `emphasis_crutch` catches "Read that again."
+- **Corpus**: 21 slop samples and 9 clean near-miss samples ("a cutoff of
+  30 days", "two critics, Ana and Wei", "let me know by Friday").
+- **Skill loop**: detect-only mode, residue-first handling of chat leftovers, a
+  second "what still reads as AI?" audit in step 5, and a once-per-document
+  structural pass (new step 6).
+- **Catalogue**: a structural and formatting tier (bold-label bullets, Title
+  Case headings, recap sections, uniform paragraph shape). Seven new
+  judgment-only tells: synonym cycling, false ranges, -ing tails, closing
+  morals, overgeneralized sourcing, clean slop, reasoning leaks.
+- **Guardrails**: the over-correction ceiling (take only the subtractive half of
+  other humanizers' advice) and protected spans.
+
 ## [0.4.1] — 2026-07-15
 
 Post-review hardening: rebrand finish, fidelity fixes, larger corpus, rewrite-eval.

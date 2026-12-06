@@ -50,6 +50,14 @@ candidates; the rubric (`rubric.md`) decides bands; this file explains the tells
 | Forced cohesion | Manufactured profundity binding two ideas | `forcedcohesion` | "You can't have one without the other." |
 | Copula inflation | "boasts / serves as a testament" dodging "is/has" | `copula` | "The framework boasts a clean API." |
 | Stacked hedges | Two qualifiers where zero or one belong | `hedgestack` | "It might possibly be a memory leak." |
+| Knowledge-cutoff disclaimer | Chat-model hedge pasted into a document | `cutoff` | "As of my last knowledge update, the API was stable." |
+| Chat-interface leftover | Citation markers, tracking params, unfilled placeholders | `chatartifact` | "…setup?utm_source=chatgpt.com", "[Your Name]" |
+| Assistant closer / offer | The reply ends like a chat turn, not a document | `assistantvoice` | "I hope this helps! Would you like me to expand?" |
+| Vague attribution | Authority borrowed from nobody in particular | `vagueattrib` | "Experts argue the migration was rushed." |
+| Significance puffery | Importance asserted instead of shown | `puffery` | "The release played a pivotal role in adoption." |
+| Challenges-and-outlook | A stock closer: obstacles, then optimism | `outlook` | "Despite these challenges, the project continues to grow." |
+| Brochure register | Travel-copy adjectives standing in for facts | `brochure` | "Nestled in the heart of the old town…" |
+| Reader-moment closer | Orders the reader to feel the weight | `emphasis_crutch` | "Read that again." |
 
 ### Harvested from stop-slop (and why ours differs)
 
@@ -76,6 +84,20 @@ several of those prescriptions are exactly the over-correction `guardrails.md`
 flags as *louder slop*. That is why `binarycontrast` and `neglisting` live in the
 **over-correction** corpus: they are shapes a naive humanizer produces, and the
 detector must catch them too.
+
+### Harvested from humanizer, avoid-ai-writing and Wikipedia (v0.5.0)
+
+The eight rows from "Knowledge-cutoff disclaimer" down come from a survey of
+the other public humanizer skills:
+[blader/humanizer](https://github.com/blader/humanizer) (MIT),
+[conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing)
+(MIT), and
+[Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+(CC BY-SA; paraphrased, not copied). We kept only the tells a regex can anchor
+without firing on honest prose. Each rule has clean near-miss samples in the
+corpus: "a cutoff of 30 days", "two critics, Ana and Wei", "plays no role in
+this bug", "let me know by Friday". The tells that need judgment are listed in
+the structural and judgment tables below.
 
 ### The `stop-slop` profile (opt-in interop)
 
@@ -130,6 +152,32 @@ every paragraph against the rubric rather than trusting the pre-flag.
 | **Fabricated stance** — a contrarian hot take in plain words | "Most companies pick tools to look modern" trips no trigger word | The guardrails' over-correction catalogue + fidelity check |
 | **Smooth-but-empty specificity** — concrete-sounding nouns that refer to nothing | "modern technologies that ensure reliability" reads specific, says nothing | Does the surrounding context support the specifics? |
 | **Plausible-but-wrong claim** | Fidelity, not slop; a regex can't fact-check | Human / source comparison |
+| **Synonym cycling** — "the protagonist / the key player / the central figure" for one referent | Needs coreference | Repeat the plain noun. Same thing, same word. |
+| **False range** — "from startups to enterprises", "from concept to launch" | The poles are real words; the empty middle is semantic | Does the text name anything between the poles? If not, cut the range. |
+| **Shallow -ing tail** — "…, highlighting / ensuring / reflecting / fostering…" after a complete fact | Same words carry real clauses in honest prose | Delete the tail if it adds an interpretation the source never argued. |
+| **Self-summary or moral** — a closing line that explains what the paragraph just showed | No fixed wording | Removal test on the last sentence of each paragraph. |
+| **Overgeneralized sourcing** — one review becomes "reviewers", one case becomes "often" | Needs the source to check | Compare with the source; keep the count the source gives. |
+| **Clean slop** — an aphorism closing every paragraph, fragment pairs, "That's not X. That's Y." | Survives a wordlist pass by design | The second audit pass (SKILL.md step 5). |
+| **Reasoning leak** — "Let me think… I'll now…" in agent output | Overlaps honest narration | Cut narration of the writer's own process. |
+
+## Structural and formatting tells (judge the document, not the paragraph)
+
+These live above the paragraph. Check them once per document, after the
+paragraph loop. They are signals in clusters, never alone. Fix them only when
+the format is yours to change: a README's headings are, a pasted email's are
+not.
+
+| Tell | What to look for | Subtractive fix |
+|---|---|---|
+| Bold-label bullets | Every item opens with "**Label:**" | Drop the labels, or turn the list into a sentence |
+| Uniform list rhythm | Every list has exactly three or five items | Keep the items the content has |
+| Title Case Headings | Headings capitalised like book titles | Sentence case |
+| Emoji or arrow bullets | ✅ 🚀 → as list markers in prose documents | Plain markers |
+| Rule between every section | `---` after each heading block | Remove; headings already separate |
+| Recap section | A closing "Conclusion" or "Summary" restating the body | Delete it if the removal test passes |
+| Uniform paragraph shape | Every paragraph runs claim → support → takeaway | Cut the takeaways first |
+| Repeated openers | Three sentences in a row start with the same subject | Merge or vary only where the meaning allows |
+| Mixed quote styles | Curly and straight quotes in one text | Weak alone; note it, don't convict |
 
 **The boundary, stated plainly:** the detector measures *surface tells*, never
 *claim presence*. A green `--score` means "no surface slop", not "good writing".
