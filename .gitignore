@@ -8,3 +8,5 @@ dist/
 *.egg-info/
 evals/results/
 evals/native/results/
+evals/bench/.cache/
+evals/bench/results/

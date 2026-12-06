@@ -145,5 +145,7 @@
 {"id": "slop-fauxinsight-002", "text": "Nobody talks about the queue.", "expect": ["fauxinsight"], "band": "weak", "source": "stop-slop#66", "note": "faux-insight setup"}
 {"id": "slop-thepart-001", "text": "The useful part is that each item goes to the right agent.", "expect": ["thepart"], "band": "moderate", "source": "humanizer#343", "note": "staged reveal; low weight"}
 {"id": "slop-thepart-002", "text": "That's the part that matters.", "expect": ["thepart"], "band": "weak", "source": "humanizer#338", "note": "staged reveal"}
+{"id": "slop-fillerframe-001", "text": "Testing is an important part of the development process.", "expect": ["fillerframe"], "band": "weak", "source": "benchmark-2026-12-06", "note": "importance frame around a truism; models left it untouched as 'hollow'"}
+{"id": "slop-fillerframe-002", "text": "Security is a key aspect of every deployment.", "expect": ["fillerframe"], "band": "weak", "source": "synthetic", "note": "importance frame"}
 {"id": "slop-cutoff-004", "text": "The founder is not widely documented.", "expect": ["cutoff"], "band": "weak", "source": "avoid-ai-writing#549", "note": "source-availability hedge"}
 {"id": "slop-emphasis-readagain-001", "text": "Most outages are config changes. Read that again.", "expect": ["emphasis_crutch"], "band": "weak", "source": "tropes", "note": "reader-moment closer"}

@@ -282,10 +282,12 @@ def judge(case, report, raw, args):
 
 # --- driver -----------------------------------------------------------------
 
-def evaluate(case, args):
+def evaluate(case, args, runner=None):
+    """Run one case and score it. `runner(case, args) -> raw report` lets the
+    benchmark (evals/bench.py) swap in another skill under the same checks."""
     res = {"id": case["id"], "decision": case["decision"]}
     try:
-        raw = run_skill(case, args)
+        raw = (runner or run_skill)(case, args)
     except Exception as e:  # noqa: BLE001 - report every runner failure
         res.update(passed=False, error=str(e))
         return res

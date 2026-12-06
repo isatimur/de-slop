@@ -75,6 +75,8 @@
 {"id": "clean-v06-005", "text": "The part that failed was the left bracket.", "expect": [], "band": "strong", "source": "humanizer#343", "note": "literal 'part'"}
 {"id": "clean-v06-006", "text": "The new UI uses less memory and more cache.", "expect": [], "band": "strong", "source": "upstream-pr-review", "note": "literal less/more comparison"}
 {"id": "clean-v06-007", "text": "The 1890 register does not name the owner.", "expect": [], "band": "strong", "source": "avoid-ai-writing#549", "note": "a checkable statement about a named source"}
+{"id": "clean-v07-001", "text": "Logging is one part of the fix; the retry is the other.", "expect": [], "band": "strong", "source": "synthetic", "note": "literal 'part of' without an importance frame"}
+{"id": "clean-v07-002", "text": "This is an important change: it drops Python 3.8.", "expect": [], "band": "strong", "source": "synthetic", "note": "'important' followed by the reason, no frame"}
 {"id": "clean-v05-010", "text": "Based on available information from the logs, we rolled back the 14:02 deploy.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "'based on available information' is honest incident prose, not a cutoff disclaimer"}
 {"id": "clean-v05-011", "text": "Studies show the LRU cache cuts p99 by 30% on this workload [3].", "expect": [], "band": "strong", "source": "review-pr-19", "note": "cited study must not fire vagueattrib"}
 {"id": "clean-v05-012", "text": "Let me know if you need to rerun the migration on staging.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "human support line, not an assistant offer"}

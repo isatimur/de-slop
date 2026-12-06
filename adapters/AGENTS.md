@@ -22,8 +22,16 @@ without swapping one kind of slop for another.
    "helps reduce" stays "helps reduce", "designed to be scalable" stays
    "designed to be scalable", "played a pivotal role in" becomes "played a role in", never "drove". Add no
    date, number or fact from your own knowledge.
-4. **Leave good text alone.** Strong prose comes back byte-for-byte. Text inside
-   quotation marks, code, URLs and paths is never edited, even when it is slop.
+4. **Leave good text alone.** If a paragraph makes a specific claim and shows
+   no tell from the catalogue, copy it byte-for-byte. One em dash, a metaphor,
+   a contraction or a casual tone is not a tell. Text inside quotation marks,
+   code, URLs and paths is never edited, even when it is slop.
+5. **Delete, don't replace.** When you cut a stem ("Let's delve into"), put
+   nothing in its place: no "worth comparing", no "common", no milder praise. A
+   sentence that is only praise ("empowers teams to leverage cutting-edge
+   tooling"), next to a sentence that carries the real claim, goes entirely.
+   Then repair what the deletion broke: if the next sentence starts with "It",
+   name the subject again ("The platform runs…").
 
 ## The loop
 
@@ -65,9 +73,16 @@ anything?*
 
 **3. Triage** each paragraph below **strong**:
 - **Rewordable** — there's a real claim buried under hedging/filler → rewrite.
+  A plain truism counts: "Testing is an important part of the development
+  process that helps ensure quality" claims that testing helps ensure quality.
+  Trim the frame ("Testing helps ensure quality."). Keep the word that carries
+  the claim: "Documentation is an essential part of any software project"
+  becomes "Documentation is essential to software projects", not "is part of".
+  You may also flag it as generic, but do the trim.
 - **Hollow** — weak because there's no actual point → **flag, don't fabricate**.
 
-**4. Rewrite** the rewordable ones, applying `references/guardrails.md`. Subtract
+**4. Rewrite** the rewordable ones. Read `references/guardrails.md` before your
+first rewrite; it holds the fidelity rules the hard rules summarise. Subtract
 the hedging, sharpen the existing claim, keep the meaning identical.
 
 **5. Self-score** the rewrite against the rubric again. Then run the
@@ -218,12 +233,20 @@ Apply these to every rewrite. The goal is to remove slop, not to perform
   "for teams under 50". These look like padding and carry the meaning.
 - **Praise is not a claim.** Evaluative words the source does not support
   ("breathtaking", "vibrant", "rich cultural heritage", "pivotal") are opinion.
-  Cut the praise word and keep the noun only if it states a fact. If praise is
-  all a sentence has, the sentence is hollow: flag it.
+  Cut the praise word and keep the noun only if it states a fact. If a sentence
+  is all praise and a nearby sentence carries the real claim, delete the praise
+  sentence: the removal test says nothing is lost. If the whole paragraph is
+  praise, it is hollow: leave it and flag it. Never rewrite praise into milder
+  praise ("empowers teams to leverage cutting-edge tooling" must not become
+  "helps teams build with modern tooling").
 - **No invented numbers, names, or mechanisms.** If the source never said
   "microseconds," "Postgres," "JSON/CSV," or a similar specific, you may not put
   it in the rewrite — even when it would sound sharper. Specificity without
   source grounding is fabrication.
+- **No invented qualifiers or frames.** "Common", "popular", "standard",
+  "main", "key" all add a claim. If the source lists three options, you may say
+  there are three; do not call them common. Do not name what a vague noun refers
+  to ("the full cost" must not become "the full cost of the lookup").
 
 ## Over-correction anti-patterns (never inject these)
 

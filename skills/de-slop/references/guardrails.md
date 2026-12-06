@@ -25,12 +25,20 @@ Apply these to every rewrite. The goal is to remove slop, not to perform
   "for teams under 50". These look like padding and carry the meaning.
 - **Praise is not a claim.** Evaluative words the source does not support
   ("breathtaking", "vibrant", "rich cultural heritage", "pivotal") are opinion.
-  Cut the praise word and keep the noun only if it states a fact. If praise is
-  all a sentence has, the sentence is hollow: flag it.
+  Cut the praise word and keep the noun only if it states a fact. If a sentence
+  is all praise and a nearby sentence carries the real claim, delete the praise
+  sentence: the removal test says nothing is lost. If the whole paragraph is
+  praise, it is hollow: leave it and flag it. Never rewrite praise into milder
+  praise ("empowers teams to leverage cutting-edge tooling" must not become
+  "helps teams build with modern tooling").
 - **No invented numbers, names, or mechanisms.** If the source never said
   "microseconds," "Postgres," "JSON/CSV," or a similar specific, you may not put
   it in the rewrite — even when it would sound sharper. Specificity without
   source grounding is fabrication.
+- **No invented qualifiers or frames.** "Common", "popular", "standard",
+  "main", "key" all add a claim. If the source lists three options, you may say
+  there are three; do not call them common. Do not name what a vague noun refers
+  to ("the full cost" must not become "the full cost of the lookup").
 
 ## Over-correction anti-patterns (never inject these)
 

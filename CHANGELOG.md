@@ -4,6 +4,30 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] — 2026-12-06
+
+A benchmark against the other public de-slop skills, and the fixes it forced.
+
+### Added
+- **`evals/bench.py`**: runs de-slop, humanizer, stop-slop, avoid-ai-writing,
+  Zero Slop, unslop and a no-skill baseline through the same cases, checks and
+  judges. Each skill is installed alone in a temp project at a pinned commit,
+  with Skill/Read/Glob tools only, so no competitor code runs. The run also
+  checks that each skill fired. A neutral copy-editor judge offsets the house
+  judges' bias. Cost, turns and seconds are logged per case. Results in
+  `evals/bench/LEADERBOARD.md`.
+- **Detector rule `fillerframe`**: "is an important part of" around a truism.
+
+### Changed
+- **The hard rules carry what the skill actually needs.** In real skill mode
+  the model loads SKILL.md and rarely reads `references/`. New rule 5,
+  "delete, don't replace", plus a testable "leave good text alone" rule and an
+  explicit step 4 instruction to read the guardrails.
+- **Triage**: a truism is rewordable. Trim the frame and keep the claim word.
+- **Guardrails**: no invented qualifiers or frames ("common", "worth
+  comparing"); delete a praise-only sentence instead of softening it, then
+  repair the next sentence's subject.
+
 ## [0.6.0] — 2026-12-06
 
 Model evals with judges, rules tuned against them, and a one-line install for

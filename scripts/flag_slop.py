@@ -29,7 +29,7 @@ import json
 import re
 import sys
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 # (type, human-readable pattern, compiled regex) — case-insensitive.
 # Adding a rule? Give it a weight in _WEIGHTS and a corpus sample in tests/.
@@ -201,6 +201,9 @@ _RULES = [
     ("fauxinsight", "faux-insight setup",
      re.compile(r"\b(what nobody (tells you|talks about)|nobody talks about"
                 r"|the part (everyone|nobody) (misses|talks about))\b", re.I)),
+    ("fillerframe", "importance frame around a truism",
+     re.compile(r"\b(is|are) an? (important|essential|key|integral|crucial|vital"
+                r"|critical|fundamental) (part|aspect|component|element) of\b", re.I)),
     ("thepart", "staged 'the part' reveal",
      re.compile(r"\bthe (hard|useful|tricky|interesting|surprising|best) part (is|was) "
                 r"(that|how)\b|\bthe part (worth (sharing|noting)|that (matters|counts))\b",
@@ -239,6 +242,7 @@ _WEIGHTS = {
     "cutoff": 20, "chatartifact": 20, "vagueattrib": 12, "puffery": 12,
     "outlook": 14, "brochure": 10,
     "tradeoff": 10, "reframe": 6, "ingtail": 10, "fauxinsight": 14, "thepart": 6,
+    "fillerframe": 10,
 }
 
 
@@ -461,6 +465,7 @@ _SELFTEST = (
     "The fund grew, underscoring the importance of saving.\n"  # 34 ingtail
     "What nobody tells you is that the queue is the product.\n"  # 35 fauxinsight
     "The useful part is that it runs offline.\n"  # 36 thepart
+    "Logging is an essential part of operations.\n"  # 37 fillerframe
 )
 # absolute line numbers in _SELFTEST that must produce NO hit
 _CLEAN_LINES = {11, 13}
@@ -477,7 +482,7 @@ def _selftest():
                 "transformchain", "correctivereveal", "forcedcohesion",
                 "copula", "hedgestack", "cutoff", "chatartifact",
                 "vagueattrib", "puffery", "outlook", "brochure", "tradeoff",
-                "reframe", "ingtail", "fauxinsight", "thepart"}
+                "reframe", "ingtail", "fauxinsight", "thepart", "fillerframe"}
     missing = expected - types
     clean_line_hits = [h for h in hits if h["line"] in _CLEAN_LINES]
     # the degree-only line (12) must NOT contain a stronger tell than degree

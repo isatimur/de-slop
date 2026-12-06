@@ -24,7 +24,7 @@
     intensifier_filler: 10, empower: 8, triadic: 8, bizjargon: 8,
     intensifier_degree: 6, cutoff: 20, chatartifact: 20, vagueattrib: 12,
     puffery: 12, outlook: 14, brochure: 10, tradeoff: 10, reframe: 6,
-    ingtail: 10, fauxinsight: 14, thepart: 6
+    ingtail: 10, fauxinsight: 14, thepart: 6, fillerframe: 10
   };
   // PARITY:WEIGHTS-END
 
@@ -107,6 +107,8 @@
       /,\s+(highlighting|underscoring|underlining|emphasizing|reflecting|showcasing|symbolizing|signaling|demonstrating|illustrating)\s+(?!on\b|about\b|that\b|how\b|no\b)[^,.;:]{0,30}?\b(commitment|importance|significance|influence|legacy|dedication)\b/gi],
     ["fauxinsight", "faux-insight setup",
       /\b(what nobody (tells you|talks about)|nobody talks about|the part (everyone|nobody) (misses|talks about))\b/gi],
+    ["fillerframe", "importance frame around a truism",
+      /\b(is|are) an? (important|essential|key|integral|crucial|vital|critical|fundamental) (part|aspect|component|element) of\b/gi],
     ["thepart", "staged 'the part' reveal",
       /\bthe (hard|useful|tricky|interesting|surprising|best) part (is|was) (that|how)\b|\bthe part (worth (sharing|noting)|that (matters|counts))\b/gi]
   ];
