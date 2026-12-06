@@ -34,6 +34,7 @@ overwriting, so a human stays in control.
 - [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop): the full taxonomy of tells, each mapped to its detector type.
 - [How to humanize AI text](https://de-slop-ai.vercel.app/humanize-ai-text): the subtractive method, before/after examples, per-tool guidance.
 - [AI slop vs over-correction](https://de-slop-ai.vercel.app/ai-slop-vs-over-correction): why most humanizers make prose worse, and how to avoid it.
+- [Benchmarks](https://de-slop-ai.vercel.app/benchmarks): de-slop vs five other humanizer skills and a no-skill baseline on 27 cases, with method and caveats.
 
 ## Source & install
 
