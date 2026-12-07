@@ -92,9 +92,13 @@ _RULES = [
                 r"intuitive|seamless|efficient|innovative|modern),?\s+and\s+"
                 r"(fast|reliable|scalable|secure|robust|powerful|flexible|"
                 r"intuitive|seamless|efficient|innovative|modern)\b", re.I)),
+    # "read on" is a tell only as an imperative opening a sentence. Mid-sentence
+    # it is ordinary English and fired on real prose: "a portfolio manager's
+    # read on a sector" (see clean-v07-001 in tests/corpus/clean.jsonl).
     ("calltoaction", "throat-clearing call to action",
      re.compile(r"\b(let'?s dive (in|right in)|dive right in|buckle up|"
-                r"stay tuned|without further ado|let'?s get started|read on)\b", re.I)),
+                r"stay tuned|without further ado|let'?s get started)\b"
+                r"|(?:^|(?<=[.!?]\s))read on\b", re.I)),
     # --- harvested from stop-slop (MIT, Hardik Pandya); see slop-catalogue.md ---
     # These extend the taxonomy with tells stop-slop catalogued. Patterns are kept
     # narrow + idiom-anchored so honest technical prose stays silent (the project's
@@ -332,15 +336,22 @@ def flag(text, profile="default"):
 # --- severity scoring (additive; never replaces flag()) ---------------------
 
 _BLANK = re.compile(r"^\s*$")
-_SKIP_FIRST = re.compile(r"^\s*(#|>|[-*+]\s|\d+[.)]\s)")  # heading/quote/list
+# heading / blockquote / table row / list
+_SKIP_FIRST = re.compile(r"^\s*(#|>|\||[-*+]\s|\d+[.)]\s)")
 
 
 def _paragraphs(text):
     """Yield (start_line, [lines]) for in-scope paragraphs.
 
     Splits on blank lines. Skips fenced code blocks, and any paragraph whose
-    first line opens a heading, blockquote, or list — same scope rules SKILL.md
-    declares. Mirrors the model's step-0 so detector and skill agree on scope.
+    first line opens a heading, blockquote, table row, or list — same scope
+    rules SKILL.md declares. Mirrors the model's step-0 so detector and skill
+    agree on scope.
+
+    Markdown tables are skipped because scoring them says nothing true. An
+    empty cell is written `—`, so a tracking table reads as em-dash theatrics,
+    and a table of dense rows collapses into one 5,000-word "paragraph" that
+    bands `fail` on length alone. Both were real misreads of real documents.
     """
     lines = text.splitlines()
     in_fence = False
@@ -470,6 +481,18 @@ _SELFTEST = (
 # absolute line numbers in _SELFTEST that must produce NO hit
 _CLEAN_LINES = {11, 13}
 
+# Scope fixture: a markdown table is not prose and must leave no paragraph to
+# score. Empty cells are written as em dashes, so an unscoped reading calls a
+# tracking table em-dash theatrics.
+_TABLE_FIXTURE = (
+    "## Tracking\n"
+    "\n"
+    "| Speaker | Channel | Sent | Reply |\n"
+    "|---|---|---|---|\n"
+    "| Joel Hron | — | — | — |\n"
+    "| Sean Grove | — | — | — |\n"
+)
+
 
 def _selftest():
     hits = flag(_SELFTEST)
@@ -494,8 +517,18 @@ def _selftest():
                              if h["line"] in {3, 13} and h["type"] == "empower"]
     # scoring sanity: slop-heavy text scores low; clean line scores strong
     sc = score(_SELFTEST)
+    # scope: a markdown table leaves nothing in scope to score
+    table_scope_ok = score(_TABLE_FIXTURE)["paragraphs"] == []
+    # 'read on' is a tell only as an imperative opening a sentence
+    read_on_ok = (
+        not [h for h in flag("a portfolio manager's read on a sector")
+             if h["type"] == "calltoaction"]
+        and [h for h in flag("Read on to find out why.")
+             if h["type"] == "calltoaction"]
+    )
     ok = (not missing and not clean_line_hits and degree_ok
-          and empower_silent_ok and sc["overall"]["slop_band"] in {"weak", "fail"})
+          and empower_silent_ok and table_scope_ok and bool(read_on_ok)
+          and sc["overall"]["slop_band"] in {"weak", "fail"})
     print(json.dumps({
         "ok": ok,
         "version": __version__,
@@ -504,6 +537,8 @@ def _selftest():
         "false_positives_on_clean_line": clean_line_hits,
         "degree_line_ok": degree_ok,
         "empower_silent_on_standalone_riders": empower_silent_ok,
+        "table_out_of_scope": table_scope_ok,
+        "read_on_imperative_only": bool(read_on_ok),
         "overall_slop_band": sc["overall"]["slop_band"],
         "total_hits": len(hits),
     }, indent=2))

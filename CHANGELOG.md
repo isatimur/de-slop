@@ -4,6 +4,23 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Two false positives, both found by scoring a real book manuscript rather than
+a fixture.
+
+### Fixed
+- **Markdown tables are out of scope for `--score`.** An empty cell is written
+  `—`, so a tracking table scored as em-dash theatrics; a table of dense rows
+  collapsed into one 4,927-word "paragraph" and banded `fail` on length alone.
+  `_paragraphs` now skips a block whose first line opens a table row, the same
+  way it skips headings, blockquotes and lists. Mirrored in `docs/slop.js`.
+- **`read on` fires only as an imperative opening a sentence.** It was flagging
+  the noun: "a portfolio manager's read on a sector" in a published chapter.
+  "Read on to find out why" is still caught, and now pinned from both sides by
+  `slop-calltoaction-readon-001` and `clean-v07-001`.
+- Both fixes carry a `--selftest` assertion that fails on the previous code.
+
 ## [0.7.0] — 2026-12-06
 
 A benchmark against the other public de-slop skills, and the fixes it forced.
