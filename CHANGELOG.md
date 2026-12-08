@@ -6,6 +6,18 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+- `evals/bench.py` writes the results table, summary line and per-skill cards
+  of `docs/benchmarks.html` with every complete run; `--render RESULTS.json`
+  rebuilds them from a saved run. `tests/check_bench_page.py` gates it in CI.
+
+### Fixed
+- The benchmark cards said stop-slop, humanizer and unslop flagged 4, 2 and 0
+  of 7 hollow cases. They raised a flag in 7, 6 and 6; their losses there were
+  on the fidelity judge. The cards now state only counts from the results, and
+  the "never flag, by design" caveat is corrected on the page and in
+  `LEADERBOARD.md`.
+
 ## [0.7.1] — 2026-12-08
 
 Two false positives, both found by scoring a real book manuscript rather than

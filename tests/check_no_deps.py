@@ -43,8 +43,9 @@ def main():
                     continue
                 path = os.path.join(root, f)
                 for mod in _imports(path):
-                    # local modules (e.g. flag_slop) live in scripts/, are fine
-                    if os.path.exists(os.path.join(_ROOT, "scripts", mod + ".py")):
+                    # local modules (flag_slop in scripts/, bench in evals/) are fine
+                    if any(os.path.exists(os.path.join(_ROOT, d, mod + ".py"))
+                           for d in ("scripts", "evals")):
                         continue
                     if mod in _ALLOWED or mod in _STDLIB:
                         continue

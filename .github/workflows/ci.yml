@@ -35,3 +35,5 @@ jobs:
         run: python3 scripts/build_adapters.py --check
       - name: Web scorer parity with detector
         run: python3 tests/check_js_parity.py
+      - name: Benchmark page renders
+        run: python3 tests/check_bench_page.py
