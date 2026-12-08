@@ -18,6 +18,16 @@ All notable changes to this project are documented here. Format follows
   straight `"`, so "less like a \"checklist\" and more like a guided tour" went
   unflagged. Both scanners now read through the mark, and `docs/index.html`
   drops its own normaliser in favour of the one in `slop.js`.
+- **Judgment-only tells now reach the audit.** The loop ran its second audit
+  (synonym cycling, false ranges, -ing tails, the closing moral) only on
+  paragraphs scored below strong, so a clean-sounding paragraph that cycled
+  synonyms was never checked. Step 2 now holds such a paragraph below strong.
+  Step 5 also stops telling the model to fix synonym cycling by merging names
+  the text never says are one thing; it flags and asks instead.
+  Skill eval, 27 cases, Sonnet judges, runs on `main` → runs with the fix:
+  gpt-5.6-sol 23, 22 → 25, 24 (synonym cycling 0/2 → 2/2); Sonnet 26 → 27, 27;
+  gpt-6-luna 25, 24, 24 → 22, 23, 23, 25 (synonym cycling 0/3 → 0/4; the drop
+  is in cases this change does not touch, and the ranges overlap).
 
 ### Added
 - `tests/check_js_behaviour.py`, in CI: every corpus text, typed and typeset,

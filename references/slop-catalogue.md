@@ -180,7 +180,7 @@ every paragraph against the rubric rather than trusting the pre-flag.
 | **Fabricated stance** — a contrarian hot take in plain words | "Most companies pick tools to look modern" trips no trigger word | The guardrails' over-correction catalogue + fidelity check |
 | **Smooth-but-empty specificity** — concrete-sounding nouns that refer to nothing | "modern technologies that ensure reliability" reads specific, says nothing | Does the surrounding context support the specifics? |
 | **Plausible-but-wrong claim** | Fidelity, not slop; a regex can't fact-check | Human / source comparison |
-| **Synonym cycling** — "the protagonist / the key player / the central figure" for one referent | Needs coreference | Repeat the plain noun. Same thing, same word. |
+| **Synonym cycling** — "the protagonist / the key player / the central figure" for one referent | Needs coreference | Repeat the plain noun. Same thing, same word. If the text never says the names are one thing, flag and ask; merging them invents a fact. |
 | **False range** — "from startups to enterprises", "from concept to launch" | The poles are real words; the empty middle is semantic | Does the text name anything between the poles? If not, cut the range. |
 | **Shallow -ing tail** — "…, highlighting / ensuring / reflecting / fostering…" after a complete fact | Same words carry real clauses in honest prose | Delete the tail if it adds an interpretation the source never argued. |
 | **Self-summary or moral** — a closing line that explains what the paragraph just showed | No fixed wording | Removal test on the last sentence of each paragraph. |
