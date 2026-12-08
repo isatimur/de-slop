@@ -93,6 +93,9 @@
   .cta{display:inline-block;font-family:var(--mono);font-size:14px;background:var(--ink);color:var(--paper-card);text-decoration:none;padding:13px 22px;border-radius:3px;box-shadow:5px 5px 0 var(--red);margin:10px 14px 10px 0}
   footer{border-top:2px solid var(--ink);margin-top:60px;padding:36px 0 60px;font-family:var(--mono);font-size:12.5px;color:var(--ink-faint)}
   footer a{color:var(--ink-soft);text-decoration:none;margin-right:20px}
+  #install td{white-space:normal;vertical-align:top}
+  #install code{overflow-wrap:anywhere;line-height:1.9}
+  @media (max-width:620px){#install td:first-child{width:34%}}
   @media (max-width:620px){.bar nav a.hideph{display:none}.barcell{min-width:140px}}
 </style>
 </head>
@@ -100,7 +103,7 @@
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="/"><span class="dot"></span>de-slop</a>
-    <nav><a class="hideph" href="/#tool">Score your text</a><a href="/#install">Install</a></nav>
+    <nav><a class="hideph" href="/#tool">Score your text</a><a href="#install">Install</a></nav>
   </div>
 </header>
 
@@ -185,6 +188,22 @@
     </ul>
   </section>
 
+  <section id="install">
+    <h2>Install de-slop</h2>
+    <p>Pick one line. Then ask your agent to "humanize this".</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>You use</th><th>Run</th></tr></thead>
+        <tbody>
+          <tr><td>Any coding agent (60+)</td><td><code>npx skills add isatimur/de-slop</code></td></tr>
+          <tr><td>Claude Code plugin</td><td><code>/plugin marketplace add isatimur/de-slop</code><br><code>/plugin install de-slop@de-slop</code></td></tr>
+          <tr><td>Any chatbot, no install</td><td>paste <a href="https://github.com/isatimur/de-slop/blob/main/adapters/PROMPT.md">PROMPT.md</a>, then your text</td></tr>
+          <tr><td>Terminal detector</td><td><code>uvx --from git+https://github.com/isatimur/de-slop de-slop draft.md</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section>
     <h2>Run it yourself</h2>
     <p>You need the Claude Code CLI and the GitHub CLI. A full run is 189 model calls plus judges.</p>
@@ -193,7 +212,7 @@ python3 evals/bench.py                      # all skills, all cases
 python3 evals/bench.py --only de-slop,humanizer --cases e2e-puffery</pre>
     <p class="note">Pinned commits: humanizer <code>a32f244</code>, stop-slop <code>8da1f03</code>, avoid-ai-writing <code>76f901c</code>, zero-slop <code>d53bfa5</code>, unslop <code>5e6bac5</code>. The raw table is in <a href="https://github.com/isatimur/de-slop/blob/main/evals/bench/LEADERBOARD.md">LEADERBOARD.md</a>; the harness is <a href="https://github.com/isatimur/de-slop/blob/main/evals/bench.py">evals/bench.py</a>. To add a skill, add one line to <code>CONTESTANTS</code>.</p>
     <p style="margin-top:26px">
-      <a class="cta" href="/#install">Install de-slop →</a>
+      <a class="cta" href="#install">Install de-slop ↑</a>
       <a class="cta" style="background:var(--paper-card);color:var(--ink);box-shadow:5px 5px 0 var(--rule-strong)" href="/ai-slop-vs-over-correction">Why humanizers make it worse</a>
     </p>
   </section>
