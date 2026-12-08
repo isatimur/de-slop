@@ -150,3 +150,5 @@
 {"id": "slop-cutoff-004", "text": "The founder is not widely documented.", "expect": ["cutoff"], "band": "weak", "source": "avoid-ai-writing#549", "note": "source-availability hedge"}
 {"id": "slop-emphasis-readagain-001", "text": "Most outages are config changes. Read that again.", "expect": ["emphasis_crutch"], "band": "weak", "source": "tropes", "note": "reader-moment closer"}
 {"id": "slop-calltoaction-readon-001", "text": "Read on to find out why the queue is the real bottleneck.", "expect": ["calltoaction"], "band": "weak", "source": "tropes", "note": "the imperative the narrowed rule must still catch"}
+{"id": "slop-typeset-hedge-001", "text": "It’s worth noting that caching can often improve performance.", "expect": ["hedge"], "band": "fail", "source": "synthetic", "note": "slop-hedge-001 typeset; a curly apostrophe hid the hedge before this fix"}
+{"id": "slop-typeset-stakes-001", "text": "In today’s fast-paced world, speed matters more than ever.", "expect": ["stakes"], "band": "fail", "source": "synthetic", "note": "slop-stakes-001 typeset"}

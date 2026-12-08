@@ -156,7 +156,12 @@
     return hits;
   }
 
+  // Curly quotes read as straight ones, one character for one, so typeset
+  // text flags the same as typed text. Mirrors flag_slop._TYPESET.
+  function normalise(text) { return text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"'); }
+
   function flag(text) {
+    text = normalise(text);
     var hits = [];
     splitLines(text).forEach(function (line, i) {
       RULES.forEach(function (rule) {

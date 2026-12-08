@@ -306,6 +306,11 @@ def _rules_for(profile):
     return _RULES
 
 
+# One character for one, so line numbers and lengths never shift. The same
+# four marks as normalise() in docs/slop.js.
+_TYPESET = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
+
+
 def weights_for(profile="default"):
     """Severity weights for a profile (default + any profile extras)."""
     w = dict(_WEIGHTS)
@@ -320,7 +325,12 @@ def flag(text, profile="default"):
     `profile` selects the rule set: "default" is the fidelity-first detector;
     "stop-slop" adds the aggressive opt-in rules (all adverbs, Wh- openers, any
     em-dash). The default keeps the eval's low-false-positive contract.
+
+    Curly quotes and apostrophes are read as straight ones, so typeset text
+    ("It’s worth noting") flags the same as typed text. Spans show the
+    straight form.
     """
+    text = text.translate(_TYPESET)
     hits = []
     for i, line in enumerate(text.splitlines(), 1):
         for typ, label, rx in _rules_for(profile):
