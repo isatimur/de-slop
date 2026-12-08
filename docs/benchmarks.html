@@ -187,8 +187,10 @@
     <ul>
       <li><b>Home advantage.</b> de-slop's rules were tuned against these same cases. The gating judges encode its philosophy: fidelity first, flag instead of invent. Other skills aim at other goals, such as voice or fluency.</li>
       <li><b>House format.</b> The shared output layout and the rule that a flag case needs a non-empty Flags section come from de-slop. Most flag-case failures are the fidelity judge: the skill flagged the hollow text and also rewrote it with new content. A missing flag was rare. The "new tells" check uses de-slop's detector.</li>
+      <!-- bench:notes -->
       <li><b>Footprint.</b> In this run de-slop also had its <code>scripts/</code> folder installed. No tool could run it. The harness now installs every skill the same way.</li>
       <li><b>Two sessions.</b> A usage limit cut the first session short; zero-slop, unslop and the baseline were rerun in a second session with the same model and cases.</li>
+      <!-- /bench:notes -->
       <li><b>One run each.</b> LLM judges vary between runs. A gap of one or two cases is noise.</li>
       <li><b>One contested case.</b> Every skill fails <code>rewrite-already-strong</code>: all read "isn't free — it's…" as a tell.</li>
     </ul>

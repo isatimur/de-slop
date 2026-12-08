@@ -35,7 +35,7 @@ def main():
             _row(2, "unchanged", True)]
     sums = [bench.summarise("de-slop", skill), bench.summarise("baseline", base)]
     meta = {"date": "2026-01-01", "model": "sonnet", "judge_model": "sonnet",
-            "version": "9.9.9"}
+            "version": "9.9.9", "notes": ["Footprint: one `x` <note>"]}
 
     tmp = tempfile.mkdtemp()
     try:
@@ -49,14 +49,15 @@ def main():
         shutil.rmtree(tmp)
 
     problems = []
-    for region in ("meta", "results"):
+    for region in ("meta", "results", "notes"):
         if html.count(f"<!-- bench:{region} -->") != 1 or \
                 html.count(f"<!-- /bench:{region} -->") != 1:
             problems.append(f"markers for '{region}' lost or duplicated")
     for needle in ("de-slop v9.9.9", "Pass (of 3)", 'class="us"', 'class="base"',
                    "no skill (baseline)", "Changed 1 of 1 already-good texts",
                    "Raised a flag in 1 of 1 hollow cases",
-                   "Every skill beats the no-skill baseline"):
+                   "Every skill beats the no-skill baseline",
+                   "<li><b>Footprint.</b> one <code>x</code> &lt;note&gt;</li>"):
         if needle not in html:
             problems.append(f"missing: {needle}")
     if html.count('<div class="card">') != 1:

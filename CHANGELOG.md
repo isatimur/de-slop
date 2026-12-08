@@ -6,10 +6,15 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.7.2] — 2026-12-08
+
 ### Added
 - `evals/bench.py` writes the results table, summary line and per-skill cards
   of `docs/benchmarks.html` with every complete run; `--render RESULTS.json`
   rebuilds them from a saved run. `tests/check_bench_page.py` gates it in CI.
+- `--note "Title: text"` stores a caveat that applies to one run only with its
+  results. The page and `LEADERBOARD.md` show it, so a rerun cannot leave a
+  stale note behind.
 
 ### Fixed
 - The benchmark cards said stop-slop, humanizer and unslop flagged 4, 2 and 0
