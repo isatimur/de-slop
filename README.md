@@ -201,8 +201,13 @@ PRs — rendered as *weighted, idiom-anchored* rules rather than a flat block-li
 so honest technical prose stays silent. The design bet differs: where banned-list
 tools *prescribe* a replacement style (be punchy, drop em-dashes, go
 second-person), this skill treats those prescriptions as **over-correction** —
-louder slop in a different costume — and guards against them. Credit and the full
-rationale live in [`references/slop-catalogue.md`](references/slop-catalogue.md).
+louder slop in a different costume — and guards against them.
+
+Later rules and guardrails come from
+[humanizer](https://github.com/blader/humanizer),
+[avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing) and
+[Zero Slop](https://github.com/manavmishra/ZeroSlop) (all MIT). Credit and the
+full rationale live in [`references/slop-catalogue.md`](references/slop-catalogue.md).
 
 ## Verify
 
