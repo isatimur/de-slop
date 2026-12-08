@@ -25,7 +25,7 @@ Pick the line for your tool. Each one is a single step.
 
 | You use | Run |
 |---|---|
-| **Claude Code** (plugin, auto-updates) | `/plugin install de-slop --marketplace isatimur/de-slop` |
+| **Claude Code** (plugin, auto-updates) | `/plugin marketplace add isatimur/de-slop`, then `/plugin install de-slop@de-slop` |
 | **Any agent** (Claude Code, Cursor, Copilot, Gemini, Codex, 60+ more) | `npx skills add isatimur/de-slop` |
 | **Any chatbot**, no install | paste [`adapters/PROMPT.md`](adapters/PROMPT.md), then your text |
 | **Terminal** detector, no model | `uvx --from git+https://github.com/isatimur/de-slop de-slop draft.md` |

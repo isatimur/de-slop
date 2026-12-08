@@ -501,12 +501,31 @@ RESULT: <span class="grn">PASS</span></pre>
       <span class="sec-num">§ 05</span>
       <div>
         <h2>Install for <span class="ital">your</span> tool.</h2>
-        <p class="sec-sub">One source, every harness. Each adapter is generated from the same <code>SKILL.md</code> — drop it in and ask "humanize this." Zero dependencies.</p>
+        <p class="sec-sub">Pick one line. Then ask "humanize this." Zero dependencies.</p>
       </div>
     </div>
     <div class="tool-grid">
       <div class="tcard reveal">
-        <h4>Claude Code <span class="badge">skill</span></h4>
+        <h4>Any agent <span class="badge">one command</span></h4>
+        <pre>npx skills add isatimur/de-slop</pre>
+        <p>Installs into every coding agent you have: Claude Code, Cursor, Copilot, Gemini CLI, Codex, Windsurf and <a href="https://www.skills.sh/">60+ more</a>.</p>
+      </div>
+      <div class="tcard reveal" style="transition-delay:.05s">
+        <h4>Claude Code <span class="badge">plugin</span></h4>
+        <pre>/plugin marketplace add isatimur/de-slop
+/plugin install de-slop@de-slop</pre>
+        <p>Type both lines inside Claude Code. The plugin updates itself.</p>
+      </div>
+      <div class="tcard reveal" style="transition-delay:.1s">
+        <h4>Any chatbot <span class="badge">no install</span></h4>
+        <p>Copy the prompt into ChatGPT, Claude or Gemini, then paste your text under it. No account, nothing to set up.</p>
+        <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/PROMPT.md">adapters/PROMPT.md ↗</a>
+      </div>
+    </div>
+    <p class="sec-sub" style="margin:34px 0 16px;font-size:16px">No Node? Drop in one file for your tool. Each file is generated from the same <code>SKILL.md</code>.</p>
+    <div class="tool-grid">
+      <div class="tcard reveal">
+        <h4>Claude Code <span class="badge">manual</span></h4>
         <pre>git clone https://github.com/isatimur/de-slop \
   ~/.claude/skills/de-slop</pre>
         <p>Then ask: <em>"humanize this."</em></p>
@@ -545,11 +564,6 @@ RESULT: <span class="grn">PASS</span></pre>
  .windsurf/rules/de-slop.md \
  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/windsurf/de-slop.md</pre>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/windsurf/de-slop.md">adapters/windsurf/… ↗</a>
-      </div>
-      <div class="tcard wide reveal">
-        <h4>Any chatbot <span class="badge">paste-anywhere</span></h4>
-        <p>Copy the self-contained prompt into ChatGPT, Claude, or Gemini, then paste your text under it. No install, no account, nothing to set up.</p>
-        <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/PROMPT.md">adapters/PROMPT.md ↗</a>
       </div>
       <div class="tcard wide reveal">
         <h4>CLI detector <span class="badge">uv · pipx</span></h4>
