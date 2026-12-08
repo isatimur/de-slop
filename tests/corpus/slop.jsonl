@@ -149,3 +149,4 @@
 {"id": "slop-fillerframe-002", "text": "Security is a key aspect of every deployment.", "expect": ["fillerframe"], "band": "weak", "source": "synthetic", "note": "importance frame"}
 {"id": "slop-cutoff-004", "text": "The founder is not widely documented.", "expect": ["cutoff"], "band": "weak", "source": "avoid-ai-writing#549", "note": "source-availability hedge"}
 {"id": "slop-emphasis-readagain-001", "text": "Most outages are config changes. Read that again.", "expect": ["emphasis_crutch"], "band": "weak", "source": "tropes", "note": "reader-moment closer"}
+{"id": "slop-calltoaction-readon-001", "text": "Read on to find out why the queue is the real bottleneck.", "expect": ["calltoaction"], "band": "weak", "source": "tropes", "note": "the imperative the narrowed rule must still catch"}

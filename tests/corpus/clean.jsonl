@@ -83,3 +83,4 @@
 {"id": "clean-v05-013", "text": "The sprint velocity chart was breathtaking in the wrong way: it fell 40%.", "expect": [], "band": "strong", "source": "review-pr-19", "note": "bare 'breathtaking' outside brochure register"}
 {"id": "clean-v05-008", "text": "Let me know by Friday which option you prefer.", "expect": [], "band": "strong", "source": "synthetic", "note": "human 'let me know' with a deadline, not an assistant offer"}
 {"id": "clean-v05-009", "text": "Replace [name] in the template with the service name.", "expect": [], "band": "strong", "source": "synthetic", "note": "documented placeholder, not a leftover"}
+{"id": "clean-v07-001", "text": "The decision rests on a portfolio manager's read on a sector, not on anything in the corpus.", "expect": [], "band": "strong", "source": "real-world", "note": "'read on' as a noun; the call-to-action rule fired on a published manuscript here"}

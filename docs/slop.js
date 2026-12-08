@@ -61,8 +61,10 @@
       /^\s*(in conclusion|to sum up|in summary|to summarize|all in all)\b|\bthe key takeaway( here)? is\b/gim],
     ["triadic", "rule-of-three buzzword triplet",
       new RegExp("\\b" + TRIAD + ",?\\s+" + TRIAD + ",?\\s+and\\s+" + TRIAD + "\\b", "gi")],
+    // "read on" only as an imperative opening a sentence; mid-sentence it is
+    // ordinary English ("a portfolio manager's read on a sector").
     ["calltoaction", "throat-clearing call to action",
-      /\b(let'?s dive (in|right in)|dive right in|buckle up|stay tuned|without further ado|let'?s get started|read on)\b/gi],
+      /\b(let'?s dive (in|right in)|dive right in|buckle up|stay tuned|without further ado|let'?s get started)\b|(?:^|(?<=[.!?]))\s*read on\b/gi],
     ["throatclear", "throat-clearing opener",
       /\b(the uncomfortable truth is|it turns out(,| that)|let me be clear|the real (problem|question|issue|reason) (is|here)|can we talk about|i'?m going to be honest|i'?ll be honest with you)\b/gi],
     ["emphasis_crutch", "emphasis crutch",
@@ -175,10 +177,11 @@
     return "fail";
   }
 
-  // Mirror flag_slop._paragraphs scope rules (skip code fences/headings/quotes/lists).
+  // Mirror flag_slop._paragraphs scope rules
+  // (skip code fences/headings/quotes/table rows/lists).
   function paragraphs(text) {
     var lines = splitLines(text), out = [], para = [], start = null, inFence = false, skip = false;
-    var SKIP_FIRST = /^\s*(#|>|[-*+]\s|\d+[.)]\s)/;
+    var SKIP_FIRST = /^\s*(#|>|\||[-*+]\s|\d+[.)]\s)/;
     function flush() { if (para.length && !skip) out.push({ start: start, lines: para.slice() }); para = []; start = null; skip = false; }
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
