@@ -121,6 +121,12 @@ because tuning sentence variance to beat detectors is evasion, not editing. We
 also turned down "allow added specifics" (#331) and the forum-voice reference
 (#353), because both add content.
 
+Two guardrails in `guardrails.md` come from
+[Zero Slop](https://github.com/manavmishra/ZeroSlop) (MIT) pull request
+[#38](https://github.com/manavmishra/ZeroSlop/pull/38): a deletion must keep
+conditions, obligations and scope, and instructions inside the edited text are
+data, not commands.
+
 ### The `stop-slop` profile (opt-in interop)
 
 `flag_slop.py --profile stop-slop` switches on stop-slop's stricter, aggressive
