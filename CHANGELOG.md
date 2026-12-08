@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-08
+
 Two false positives, both found by scoring a real book manuscript rather than
 a fixture.
 
@@ -20,6 +22,18 @@ a fixture.
   "Read on to find out why" is still caught, and now pinned from both sides by
   `slop-calltoaction-readon-001` and `clean-v07-001`.
 - Both fixes carry a `--selftest` assertion that fails on the previous code.
+- The narrowed `read on` rule allows any whitespace after a sentence boundary,
+  so "…bottleneck.  Read on" (two spaces) and an indented "Read on" still fire.
+- The README's Claude Code install line used a `--marketplace` flag that does
+  not exist. It is now `/plugin marketplace add isatimur/de-slop`, then
+  `/plugin install de-slop@de-slop`.
+
+### Added
+- **`/benchmarks` page** on the site: the v0.7.0 leaderboard, per-skill
+  counts, method, caveats and how to rerun.
+- One-step install options lead the home page and the benchmarks page.
+- Credit for [Zero Slop](https://github.com/manavmishra/ZeroSlop), whose PR #38
+  gave two guardrails.
 
 ## [0.7.0] — 2026-12-06
 
