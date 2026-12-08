@@ -296,9 +296,10 @@ def leaderboard(summaries, meta):
             "signal.",
             "- **House format.** The shared output layout (Humanized text / "
             "Change log / Flags) and the rule that a `flag` case needs a "
-            "non-empty Flags section come from de-slop. Skills built to always "
-            "rewrite, never flag (humanizer, unslop), lose the flag column by "
-            "design. The \"new tells\" check uses de-slop's own detector.",
+            "non-empty Flags section come from de-slop. Most flag-case failures "
+            "are the fidelity judge (the hollow text was flagged and also "
+            "rewritten with new content), not a missing flag. The \"new tells\" "
+            "check uses de-slop's own detector.",
             "- **Same footprint.** Every skill is installed as SKILL.md + "
             "references/ only. Bash is off, so no skill runs its scripts, "
             "de-slop's `flag_slop.py` included.",
@@ -313,6 +314,146 @@ def leaderboard(summaries, meta):
     return "\n".join(out) + "\n"
 
 
+# --- site page ----------------------------------------------------------------
+
+_PAGE = os.path.join(_ROOT, "docs", "benchmarks.html")
+_WORDS = ["no", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"]
+
+
+def _esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def _model_label(m):
+    return f"Claude {m.title()}" if m in ("sonnet", "opus", "haiku", "fable") else m
+
+
+def _url(name):
+    if name == "de-slop":
+        return "https://github.com/isatimur/de-slop"
+    for c in CONTESTANTS:
+        if c["name"] == name and c["repo"]:
+            return f"https://github.com/{c['repo']}"
+    return None
+
+
+def _frac(x):
+    a, b = x.split("/")
+    return int(a), int(b)
+
+
+def _card(s):
+    """Facts only, straight from the summary. No adjectives about a skill."""
+    n = s["n"]
+    rw, flag, keep = (_frac(s[f"by_{d}"]) for d in ("reword", "flag", "unchanged"))
+    facts = [f"Passed {rw[0]} of {rw[1]} reword, {flag[0]} of {flag[1]} flag and "
+             f"{keep[0]} of {keep[1]} leave-alone cases.",
+             f"Fidelity judge passed {s['fidelity']} of {n}; editor judge "
+             f"{s['editor']} of {n}."]
+    if flag[1]:
+        facts.append(f"Raised a flag in {flag[1] - s['missed flag']} of {flag[1]} "
+                     "hollow cases.")
+    if keep[1] and s["changed strong"]:
+        facts.append(f"Changed {s['changed strong']} of {keep[1]} already-good texts.")
+    for key, what in (("lost span", "lost a protected span"),
+                      ("invented", "added an invented token"),
+                      ("kept slop", "kept a listed slop phrase"),
+                      ("new tells", "added detector tells"),
+                      ("empty", "returned empty text"), ("format", "broke the report format")):
+        if s[key]:
+            facts.append(f"In {s[key]} case{'s' if s[key] > 1 else ''} it {what}.")
+    return (f'      <div class="card"><h3>{_esc(s["name"])} <small>{s["pass"]}/{n}</small>'
+            f'</h3><p>{" ".join(facts)}</p></div>')
+
+
+def render_page(summaries, meta):
+    """Return {region: html} for the generated parts of docs/benchmarks.html."""
+    rows = sorted(summaries, key=lambda s: (-s["pass"], -s["fid_mean"]))
+    n = rows[0]["n"]
+    m, jm = meta["model"], meta["judge_model"]
+    who = (f"runner and judges: {_model_label(m)}" if m == jm else
+           f"runner: {_model_label(m)} · judges: {_model_label(jm)}")
+    ver = f" · de-slop v{meta['version']}" if meta.get("version") else ""
+    head = f'  <p class="meta">Run {meta["date"]}{ver} · {who} · one run per case</p>'
+
+    trs = []
+    for i, s in enumerate(rows, 1):
+        cls = ' class="us"' if s["name"] == "de-slop" else (
+            ' class="base"' if s["name"] == "baseline" else "")
+        url = _url(s["name"])
+        name = ("no skill (baseline)" if s["name"] == "baseline" else
+                f'<a href="{url}">{_esc(s["name"])}</a>' if url else _esc(s["name"]))
+        width = f"{100 * s['pass'] / max(n, 1):.1f}%"
+        trs.append(
+            f'          <tr{cls}><td class="rank">{i}</td><td class="name">{name}</td>\n'
+            f'            <td class="barcell"><div class="bar-o"><div class="bar-i" '
+            f'style="width:{width}"><span class="bar-l">{s["pass"]}</span></div></div></td>\n'
+            f'            <td class="num">{s["reader_mean"]:.1f}</td><td class="num">'
+            f'{s["fid_mean"]:.1f}</td><td class="num">{s["ed_mean"]:.1f}</td>'
+            f'<td class="num">{s["cost_mean"]:.3f}</td></tr>')
+
+    base = next((s for s in rows if s["name"] == "baseline"), None)
+    if base:
+        below = [s["name"] for s in rows if s["name"] != "baseline" and s["pass"] < base["pass"]]
+        rank = rows.index(base) + 1
+        if below:
+            k = len(below)
+            names = below[0] if k == 1 else ", ".join(below[:-1]) + " and " + below[-1]
+            word = _WORDS[k] if k < len(_WORDS) else str(k)
+            take = (f"Row {rank} is the model with no skill: it passes {base['pass']} "
+                    f"of {n}. {word} skill{'s' if k > 1 else ''} score{'' if k > 1 else 's'} "
+                    f"below it: {_esc(names)}.")
+        else:
+            take = (f"Every skill beats the no-skill baseline, which passes "
+                    f"{base['pass']} of {n}.")
+    else:
+        take = ""
+
+    cards = "\n".join(_card(s) for s in rows if s["name"] != "baseline")
+    results = f"""  <section>
+    <h2>Results</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Skill</th><th>Pass (of {n})</th><th>Reader /10</th><th>Fidelity /10</th><th>Editor /10</th><th>$ / case</th></tr>
+        </thead>
+        <tbody>
+{chr(10).join(trs)}
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><b>Pass</b> = every deterministic check + fidelity judge + editor judge. Scores are means over {n} cases. Cost is the runner only.</p>
+    <p>{take}</p>
+  </section>
+
+  <section>
+    <h2>Where each skill lost points</h2>
+    <div class="cards">
+{cards}
+    </div>
+  </section>"""
+    return {"meta": head, "results": results}
+
+
+def write_page(summaries, meta, path=_PAGE):
+    """Replace each <!-- bench:X --> … <!-- /bench:X --> region in the page."""
+    with open(path, encoding="utf-8") as fh:
+        html = fh.read()
+    for region, body in render_page(summaries, meta).items():
+        pat = re.compile(rf"(<!-- bench:{region} -->\n).*?(\n\s*<!-- /bench:{region} -->)", re.S)
+        if not pat.search(html):
+            raise SystemExit(f"{path}: missing <!-- bench:{region} --> markers")
+        html = pat.sub(lambda mt: mt.group(1) + body + mt.group(2), html)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(html)
+
+
+def _version():
+    with open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+        mt = re.search(r'^version = "([^"]+)"', fh.read(), re.M)
+    return mt.group(1) if mt else None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", default="sonnet")
@@ -322,8 +463,19 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--merge", help="earlier results JSON; keep its contestants "
                     "that this run does not redo, and write the leaderboard")
+    ap.add_argument("--render", metavar="RESULTS.json",
+                    help="rebuild docs/benchmarks.html from saved results; "
+                    "no model calls")
     args = ap.parse_args(argv)
     args.no_judges, args.judge_cmd = False, None  # what se.judge() reads
+
+    if args.render:
+        with open(args.render, encoding="utf-8") as fh:
+            saved = json.load(fh)
+        write_page([summarise(k, v) for k, v in saved["results"].items()],
+                   saved["meta"])
+        print(f"wrote {_PAGE}")
+        return 0
 
     contestants = CONTESTANTS
     if args.only:
@@ -359,7 +511,7 @@ def main(argv=None):
             results[futs[f]].append(f.result())
 
     meta = {"date": dt.date.today().isoformat(), "model": args.model,
-            "judge_model": args.judge_model}
+            "judge_model": args.judge_model, "version": _version()}
     if args.merge:
         with open(args.merge, encoding="utf-8") as fh:
             old = json.load(fh)
@@ -390,6 +542,8 @@ def main(argv=None):
     if not args.cases and complete:
         with open(os.path.join(_OUT, "LEADERBOARD.md"), "w", encoding="utf-8") as fh:
             fh.write(md)
+        write_page(summaries, meta)
+        print(f"wrote LEADERBOARD.md and {_PAGE}")
     elif not args.cases:
         print("leaderboard NOT written: some contestants are missing or errored")
     return 0

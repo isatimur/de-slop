@@ -246,7 +246,12 @@ judges pass. Scores per release are in [`PROOF.md`](PROOF.md).
 
 ```bash
 python3 evals/bench.py        # de-slop vs humanizer, stop-slop, avoid-ai-writing, Zero Slop, unslop, no skill
+python3 evals/bench.py --render evals/bench/results/<run>.json   # rebuild the site page, no model calls
 ```
+
+A complete run writes `evals/bench/LEADERBOARD.md` and the generated parts of
+[`docs/benchmarks.html`](https://de-slop-ai.vercel.app/benchmarks) together, so
+the two cannot drift.
 
 Each skill is downloaded at a pinned commit and installed alone in a temp
 project. Every skill gets the same prompt, cases, checks and judges, with only

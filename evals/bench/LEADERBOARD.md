@@ -31,9 +31,9 @@ Runner `sonnet`, judges `sonnet`, 27 cases, one run each. Same prompt, checks an
 - **Home advantage.** de-slop's rules were tuned against these same cases, and the gating judges encode its philosophy (fidelity first, flag instead of invent). Other skills optimise for other goals, such as voice or fluency. The Reader column is the fairer cross-skill signal.
 - **House format.** The shared output layout (Humanized text / Change log /
   Flags) and the rule that a `flag` case needs a non-empty Flags section come
-  from de-slop. Skills built to always rewrite, never flag (humanizer, unslop),
-  lose the flag column by design. The "new tells" check uses de-slop's own
-  detector.
+  from de-slop. Most flag-case failures are the fidelity judge (the hollow
+  text was flagged and also rewritten with new content), not a missing flag.
+  The "new tells" check uses de-slop's own detector.
 - **Footprint.** In this run de-slop was installed with its `scripts/` folder
   and competitors with SKILL.md + references/ only. Bash was off, so no script
   could run. The harness now installs every skill the same way.
