@@ -309,6 +309,9 @@ def leaderboard(summaries, meta):
             "\"isn't free — it's…\" as a tell. The case is contested, not settled.",
             "- **Cost** is the runner model only (judges excluded), from Claude "
             "Code's own usage report."]
+    for note in meta.get("notes", []):
+        title, _, text = note.partition(":")
+        out.append(f"- **{title.strip()}.** {text.strip()}")
     out += ["", "Pinned commits: " + ", ".join(
         f"{c['name']} `{c['repo']}@{c['sha'][:12]}`" for c in CONTESTANTS if c["repo"])]
     return "\n".join(out) + "\n"
@@ -432,7 +435,12 @@ def render_page(summaries, meta):
 {cards}
     </div>
   </section>"""
-    return {"meta": head, "results": results}
+    notes = []
+    for note in meta.get("notes", []):
+        title, _, text = note.partition(":")
+        body = re.sub(r"`([^`]+)`", r"<code>\1</code>", _esc(text.strip()))
+        notes.append(f"      <li><b>{_esc(title.strip())}.</b> {body}</li>")
+    return {"meta": head, "results": results, "notes": "\n".join(notes)}
 
 
 def write_page(summaries, meta, path=_PAGE):
@@ -463,6 +471,9 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--merge", help="earlier results JSON; keep its contestants "
                     "that this run does not redo, and write the leaderboard")
+    ap.add_argument("--note", action="append", default=[], metavar="'Title: text'",
+                    help="a caveat that applies to this run only; stored with "
+                    "the results and shown on the page (repeatable)")
     ap.add_argument("--render", metavar="RESULTS.json",
                     help="rebuild docs/benchmarks.html from saved results; "
                     "no model calls")
@@ -511,7 +522,8 @@ def main(argv=None):
             results[futs[f]].append(f.result())
 
     meta = {"date": dt.date.today().isoformat(), "model": args.model,
-            "judge_model": args.judge_model, "version": _version()}
+            "judge_model": args.judge_model, "version": _version(),
+            "notes": args.note}
     if args.merge:
         with open(args.merge, encoding="utf-8") as fh:
             old = json.load(fh)
