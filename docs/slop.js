@@ -64,7 +64,7 @@
     // "read on" only as an imperative opening a sentence; mid-sentence it is
     // ordinary English ("a portfolio manager's read on a sector").
     ["calltoaction", "throat-clearing call to action",
-      /\b(let'?s dive (in|right in)|dive right in|buckle up|stay tuned|without further ado|let'?s get started)\b|(?:^|(?<=[.!?]\s))read on\b/gi],
+      /\b(let'?s dive (in|right in)|dive right in|buckle up|stay tuned|without further ado|let'?s get started)\b|(?:^|(?<=[.!?]))\s*read on\b/gi],
     ["throatclear", "throat-clearing opener",
       /\b(the uncomfortable truth is|it turns out(,| that)|let me be clear|the real (problem|question|issue|reason) (is|here)|can we talk about|i'?m going to be honest|i'?ll be honest with you)\b/gi],
     ["emphasis_crutch", "emphasis crutch",

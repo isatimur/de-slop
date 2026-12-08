@@ -98,7 +98,7 @@ _RULES = [
     ("calltoaction", "throat-clearing call to action",
      re.compile(r"\b(let'?s dive (in|right in)|dive right in|buckle up|"
                 r"stay tuned|without further ado|let'?s get started)\b"
-                r"|(?:^|(?<=[.!?]\s))read on\b", re.I)),
+                r"|(?:^|(?<=[.!?]))\s*read on\b", re.I)),
     # --- harvested from stop-slop (MIT, Hardik Pandya); see slop-catalogue.md ---
     # These extend the taxonomy with tells stop-slop catalogued. Patterns are kept
     # narrow + idiom-anchored so honest technical prose stays silent (the project's
@@ -523,8 +523,10 @@ def _selftest():
     read_on_ok = (
         not [h for h in flag("a portfolio manager's read on a sector")
              if h["type"] == "calltoaction"]
-        and [h for h in flag("Read on to find out why.")
-             if h["type"] == "calltoaction"]
+        and all([h for h in flag(t) if h["type"] == "calltoaction"]
+                for t in ("Read on to find out why.",
+                          "The queue is the bottleneck.  Read on to find out why.",
+                          "  Read on to find out why."))
     )
     ok = (not missing and not clean_line_hits and degree_ok
           and empower_silent_ok and table_scope_ok and bool(read_on_ok)
