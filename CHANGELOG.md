@@ -34,6 +34,14 @@ All notable changes to this project are documented here. Format follows
   through both scanners, comparing hits. The old parity check compared rule
   names and weights only, which is how the two came apart.
 - Corpus: two typeset slop samples and one typeset clean sample.
+- **Quoted speech has one definition**, in `references/guardrails.md`: double
+  quote marks, straight or curly, opened and closed inside one paragraph. A
+  tell inside it is the speaker's. It never lowers a band, so it can never
+  cause the "couldn't reach strong" flag (SKILL.md step 5).
+- README: "Why does a quote count against my score?" The CLI still scores
+  quoted words, and the README says why and what a per-hit tag would need.
+- Skill eval: a case can list flags it must not raise (`must_not_flag`).
+  `e2e-protected-quote` uses it for "couldn't reach strong".
 
 ## [0.7.3] — 2026-12-10
 

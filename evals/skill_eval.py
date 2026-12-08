@@ -198,6 +198,11 @@ def deterministic(case, report):
             fails.append(f"strong prose was changed (similarity {ratio:.2f})")
     if case["decision"] == "flag" and not _flag_raised(report):
         fails.append("expected a flag; Flags section is empty")
+    # Flags a case must not raise, e.g. "couldn't reach strong" on a paragraph
+    # whose only tell is the speaker's, inside quoted speech.
+    for s in case.get("must_not_flag", []):
+        if _norm(s) in _norm(report["flags"]):
+            fails.append(f"raised a flag it must not: {s!r}")
     return fails
 
 

@@ -110,6 +110,10 @@ possible synonym cycling and ask instead.
 - After 3 passes still not strong → keep the best version and **flag it**
   ("couldn't reach strong — may need a real claim, not better words").
 
+A tell inside quoted speech (defined in `references/guardrails.md`) is the
+speaker's, not the writer's. It never lowers a band, so it can never cause the
+"couldn't reach strong" flag.
+
 **6. Document pass.** Once per document, check the structural tells in
 `references/slop-catalogue.md`: bold-label bullets, Title Case headings, a recap
 section, the same shape in every paragraph. Change the format only when it
