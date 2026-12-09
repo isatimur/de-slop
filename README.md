@@ -160,15 +160,14 @@ in the **[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
 ### Why does a quote count against my score?
 
 The CLI scores every word, including words inside quote marks. If you quote a
-speaker who says "really tricky", that hit counts. The skill treats it
-differently: it never rewrites quoted speech, and a tell inside a quote never
-lowers a paragraph's band (see `references/guardrails.md`).
+speaker who says "really tricky", that hit counts. The skill counts it too,
+but it never rewrites quoted speech. It names the tell in its Flags instead, so
+you can see which slop is the speaker's (see `references/guardrails.md`).
 
 The CLI does not drop quoted words from the score, for two reasons. Quote marks
-do not prove anyone said the words, so dropping them would let any filler hide
-inside a pair of quotes. And the effect is small: across 8 book chapters that
-quote speakers word for word, 9 of 107 hits sat inside quotes, and removing
-them moved no chapter to a different band.
+do not prove anyone said the words: scare quotes around "seamless" are the
+writer's own. And on the quote-heavy prose we measured, masking every quoted
+word changed no paragraph's band.
 
 A per-hit `in_quotes` tag is the useful form, and it is not built yet. Two
 things come first: hits must record their position in the line, and the CLI

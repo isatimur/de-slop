@@ -93,6 +93,12 @@ them never runs on it.
   becomes "Documentation is essential to software projects", not "is part of".
   You may also flag it as generic, but do the trim.
 - **Hollow** — weak because there's no actual point → **flag, don't fabricate**.
+- **Held by tells you may not change** — the only tells left are inside quoted
+  speech (defined in `references/guardrails.md`), or are synonym cycling the
+  text never resolves → leave the paragraph as written and **flag each tell by
+  name** ("tell inside quoted speech: …", "possible synonym cycling: …"). These
+  tells still count when you judge the band, so nothing hides inside quote
+  marks. They are not a "couldn't reach strong" case.
 
 **4. Rewrite** the rewordable ones. Read `references/guardrails.md` before your
 first rewrite; it holds the fidelity rules the hard rules summarise. Subtract
@@ -109,11 +115,6 @@ possible synonym cycling and ask instead.
 - Still below → iterate (back to step 4). **Maximum 3 passes total.**
 - After 3 passes still not strong → keep the best version and **flag it**
   ("couldn't reach strong — may need a real claim, not better words").
-
-A tell inside quoted speech (defined in `references/guardrails.md`) is the
-speaker's, not the writer's. It never lowers a band, so it can never cause the
-"couldn't reach strong" flag.
-
 **6. Document pass.** Once per document, check the structural tells in
 `references/slop-catalogue.md`: bold-label bullets, Title Case headings, a recap
 section, the same shape in every paragraph. Change the format only when it

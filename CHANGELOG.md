@@ -26,22 +26,29 @@ All notable changes to this project are documented here. Format follows
   the text never says are one thing; it flags and asks instead.
   Skill eval, 27 cases, Sonnet judges, runs on `main` → runs with the fix:
   gpt-5.6-sol 23, 22 → 25, 24 (synonym cycling 0/2 → 2/2); Sonnet 26 → 27, 27;
-  gpt-6-luna 25, 24, 24 → 22, 23, 23, 25 (synonym cycling 0/3 → 0/4; the drop
-  is in cases this change does not touch, and the ranges overlap).
+  gpt-6-luna 25, 24, 24 → 22, 23, 23, 25 (synonym cycling 0/3 → 0/4): no gain,
+  a possible regression, cause unknown; the ranges overlap.
 
 ### Added
 - `tests/check_js_behaviour.py`, in CI: every corpus text, typed and typeset,
   through both scanners, comparing hits. The old parity check compared rule
   names and weights only, which is how the two came apart.
-- Corpus: two typeset slop samples and one typeset clean sample.
+- Corpus: two typeset slop samples, one typeset clean sample, and a quoted
+  reframe in both quote styles.
 - **Quoted speech has one definition**, in `references/guardrails.md`: double
-  quote marks, straight or curly, opened and closed inside one paragraph. A
-  tell inside it is the speaker's. It never lowers a band, so it can never
-  cause the "couldn't reach strong" flag (SKILL.md step 5).
+  quote marks, straight or curly, opened and closed inside one paragraph.
+- **Tells the skill may not change get named, not looped.** A paragraph held
+  below strong only by tells inside quoted speech, or by synonym cycling the
+  text never resolves, is left as written and each tell is flagged by name
+  (SKILL.md step 3). Those tells still count toward the band, so scare quotes
+  hide nothing. Before, such a paragraph ran three passes and ended with a
+  misleading "couldn't reach strong" flag.
 - README: "Why does a quote count against my score?" The CLI still scores
   quoted words, and the README says why and what a per-hit tag would need.
 - Skill eval: a case can list flags it must not raise (`must_not_flag`).
-  `e2e-protected-quote` uses it for "couldn't reach strong".
+  `e2e-protected-quote` uses it for "couldn't reach strong". New case
+  `e2e-scare-quotes`: tells inside the writer's own scare quotes must be
+  flagged.
 
 ## [0.7.3] — 2026-12-10
 

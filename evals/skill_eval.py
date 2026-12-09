@@ -122,20 +122,23 @@ def run_skill(case, args):
 # --- report parsing ---------------------------------------------------------
 
 _SECTION = re.compile(
-    r"^\s*(?:#{1,6}\s*|\*\*)?\s*(humani[sz]ed text|change ?log|flags)\b[^\n]*$",
+    r"^\s*(?:#{1,6}\s*|\*\*)?\s*(humani[sz]ed text|change ?log|flags)\b([^\n]*)$",
     re.I | re.M)
 
 
 def parse_report(raw):
     """Split the report into its three sections. Missing ones come back ''."""
     out = {"humanized": "", "changelog": "", "flags": "", "parsed": False}
-    marks = [(m.start(), m.end(), m.group(1).lower().replace(" ", ""))
+    # Text on the heading line itself ("**Flags:** None; …") belongs to the
+    # section; dropping it once let a flag on that line slip past the checks.
+    marks = [(m.start(), m.end(), m.group(1).lower().replace(" ", ""),
+              re.sub(r"^[\s*:_]+", "", m.group(2)).strip())
              for m in _SECTION.finditer(raw)]
     key = {"humanizedtext": "humanized", "humanisedtext": "humanized",
            "changelog": "changelog", "flags": "flags"}
-    for i, (_, end, name) in enumerate(marks):
+    for i, (_, end, name, rest) in enumerate(marks):
         stop = marks[i + 1][0] if i + 1 < len(marks) else len(raw)
-        body = raw[end:stop].strip()
+        body = (rest + "\n" + raw[end:stop]).strip()
         k = key.get(name)
         if k and not out[k]:
             out[k] = body
@@ -200,8 +203,10 @@ def deterministic(case, report):
         fails.append("expected a flag; Flags section is empty")
     # Flags a case must not raise, e.g. "couldn't reach strong" on a paragraph
     # whose only tell is the speaker's, inside quoted speech.
+    # Markdown emphasis is stripped first, so "reach **strong**" still counts.
+    plain_flags = _norm(re.sub(r"[*_`]", "", report["flags"]))
     for s in case.get("must_not_flag", []):
-        if _norm(s) in _norm(report["flags"]):
+        if _norm(s) in plain_flags:
             fails.append(f"raised a flag it must not: {s!r}")
     return fails
 
