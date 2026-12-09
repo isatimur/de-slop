@@ -194,7 +194,7 @@ _RULES = [
                 r"(quality|performance|security|flexibility|speed|control|accuracy"
                 r"|reliability)(?=[.,;:!?)]|\s+(and|or)\b|$)", re.I)),
     ("reframe", "less-like / more-like reframe",
-     re.compile(r"\bless (like|about) [^.,;:!?\"]{1,40}? (and )?more (like|as|about)\b",
+     re.compile(r"\bless (like|about) [^.,;:!?]{1,40}? (and )?more (like|as|about)\b",
                 re.I)),
     ("ingtail", "trailing significance participle",
      re.compile(r",\s+(highlighting|underscoring|underlining|emphasizing|reflecting"

@@ -649,10 +649,9 @@ de-slop yourfile.md            <span class="grn"># JSON of flagged tells</span><
       emdash:'em-dash theatrics'
     };
 
-    function norm(t){ return t.replace(/[’‘]/g,"'").replace(/[“”]/g,'"'); }
-
+    // slop.js reads curly quotes as straight ones itself (normalise()).
     function render(){
-      const text = norm(input.value);
+      const text = input.value;
       if(!text.trim()){
         numEl.textContent='—'; bandEl.textContent='paste to score'; bandEl.className='band';
         barEl.style.width='0%'; tellsEl.innerHTML=''; return;

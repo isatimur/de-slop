@@ -152,3 +152,5 @@
 {"id": "slop-calltoaction-readon-001", "text": "Read on to find out why the queue is the real bottleneck.", "expect": ["calltoaction"], "band": "weak", "source": "tropes", "note": "the imperative the narrowed rule must still catch"}
 {"id": "slop-typeset-hedge-001", "text": "It’s worth noting that caching can often improve performance.", "expect": ["hedge"], "band": "fail", "source": "synthetic", "note": "slop-hedge-001 typeset; a curly apostrophe hid the hedge before this fix"}
 {"id": "slop-typeset-stakes-001", "text": "In today’s fast-paced world, speed matters more than ever.", "expect": ["stakes"], "band": "fail", "source": "synthetic", "note": "slop-stakes-001 typeset"}
+{"id": "slop-reframe-quoted-001", "text": "Onboarding now feels less like a \"checklist\" and more like a guided tour.", "expect": ["reframe"], "band": "weak", "source": "synthetic", "note": "a quoted word inside the reframe used to hide it"}
+{"id": "slop-reframe-quoted-002", "text": "Onboarding now feels less like a “checklist” and more like a guided tour.", "expect": ["reframe"], "band": "weak", "source": "synthetic", "note": "curly-quoted twin; the first normalisation hid this one"}
