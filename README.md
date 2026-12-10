@@ -134,15 +134,16 @@ Editing the rules? Change `SKILL.md` / `references/` and run
 
 ## CLI: the deterministic flagger
 
-Run the zero-dependency pre-flagger anywhere. **`uv` is the recommended installer**,
-and today it runs straight from the GitHub source — no clone, no `pip`:
+Run the zero-dependency pre-flagger anywhere. It is on PyPI as
+[`de-slop-ai`](https://pypi.org/project/de-slop-ai/) (PyPI already has `deslop`);
+the command is `de-slop`. **`uv` is the recommended installer**:
 
 ```bash
-# one-off, no install — from source
-uvx --from git+https://github.com/isatimur/de-slop de-slop yourfile.md --score
+# one-off, no install
+uvx --from de-slop-ai de-slop yourfile.md --score
 
 # install as a tool
-uv tool install git+https://github.com/isatimur/de-slop
+uv tool install de-slop-ai          # or: pipx install de-slop-ai
 de-slop yourfile.md                 # flagged tells, one per line
 de-slop yourfile.md --score         # per-paragraph slop_band
 de-slop yourfile.md --profile stop-slop   # aggressive opt-in rules
@@ -152,15 +153,9 @@ pbpaste | de-slop --score           # stdin works too
 On a terminal you get a readable report. Piped or with `--json`, you get JSON
 for scripts.
 
-`pipx install git+https://github.com/isatimur/de-slop` works
-identically. Or score text with no install at all in the
-**[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
-
-> **PyPI release pending.** Trusted-publisher registration is in progress; once it
-> lands, `uvx --from de-slop-ai de-slop …` and `pipx install de-slop-ai` will
-> work by name. The package is `de-slop-ai` because PyPI already has `deslop`;
-> the command is still `de-slop`. Until then, use the `git+https://…` forms above
-> (identical behavior).
+To run the latest `main` instead, swap the package name for
+`git+https://github.com/isatimur/de-slop`. Or score text with no install at all
+in the **[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
 
 ## Layout
 
