@@ -8,7 +8,7 @@
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-success.svg)](tests/check_no_deps.py)
 [![Star on GitHub](https://img.shields.io/github/stars/isatimur/de-slop?style=social)](https://github.com/isatimur/de-slop/stargazers)
 
-**Version 0.7.2** · stdlib-only, zero-dependency · [Website + free slop scorer](https://de-slop-ai.vercel.app/) · [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop) · [Changelog](CHANGELOG.md) · MIT
+**Version 0.7.3** · stdlib-only, zero-dependency · [Website + free slop scorer](https://de-slop-ai.vercel.app/) · [What is AI slop?](https://de-slop-ai.vercel.app/ai-slop) · [Changelog](CHANGELOG.md) · MIT
 
 ## Two surfaces (read this first)
 
@@ -157,8 +157,10 @@ identically. Or score text with no install at all in the
 **[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
 
 > **PyPI release pending.** Trusted-publisher registration is in progress; once it
-> lands, `uvx --from de-slop …` and `pipx install de-slop` will
-> work by name. Until then, use the `git+https://…` forms above (identical behavior).
+> lands, `uvx --from de-slop-ai de-slop …` and `pipx install de-slop-ai` will
+> work by name. The package is `de-slop-ai` because PyPI already has `deslop`;
+> the command is still `de-slop`. Until then, use the `git+https://…` forms above
+> (identical behavior).
 
 ## Layout
 

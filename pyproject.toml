@@ -3,8 +3,10 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "de-slop"
-version = "0.7.2"
+# PyPI rejects "de-slop" as too close to the existing "deslop" project.
+# The installed command is still `de-slop`.
+name = "de-slop-ai"
+version = "0.7.3"
 description = "Deterministic AI-slop pre-flagger for the de-slop skill — zero dependencies, stdlib only."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -28,7 +30,7 @@ Repository = "https://github.com/isatimur/de-slop"
 Changelog = "https://github.com/isatimur/de-slop/blob/main/CHANGELOG.md"
 
 [project.scripts]
-# `pipx install de-slop` then `de-slop FILE` / `--score` / `--profile stop-slop`
+# `pipx install de-slop-ai` then `de-slop FILE` / `--score` / `--profile stop-slop`
 de-slop = "flag_slop:main"
 
 [tool.setuptools]

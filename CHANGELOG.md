@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-10
+
+### Changed
+- The PyPI package is now `de-slop-ai`. PyPI rejects `de-slop` as too close to
+  the existing `deslop` project. The installed command is still `de-slop`:
+  `pipx install de-slop-ai`, or `uvx --from de-slop-ai de-slop FILE`.
+
 ## [0.7.2] — 2026-12-08
 
 ### Added

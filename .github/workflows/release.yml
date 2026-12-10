@@ -4,7 +4,7 @@ name: release
 # Uses PyPI Trusted Publishing (OIDC) — no API token is stored anywhere.
 #
 # One-time setup on PyPI → Account → Publishing → "Add a pending publisher":
-#   PyPI Project Name : de-slop
+#   PyPI Project Name : de-slop-ai   ("de-slop" is too close to "deslop")
 #   Owner             : isatimur
 #   Repository name   : de-slop
 #   Workflow name     : release.yml
