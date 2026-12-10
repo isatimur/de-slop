@@ -568,13 +568,12 @@ RESULT: <span class="grn">PASS</span></pre>
       <div class="tcard wide reveal">
         <h4>CLI detector <span class="badge">uv · pipx</span></h4>
         <pre><span class="cmt"># run the deterministic flagger anywhere — recommended: uv</span>
-uvx --from git+https://github.com/isatimur/de-slop \
-  de-slop yourfile.md --score
+uvx --from de-slop-ai de-slop yourfile.md --score
 
 <span class="cmt"># or install it as a standalone tool</span>
-uv tool install git+https://github.com/isatimur/de-slop
+uv tool install de-slop-ai
 de-slop yourfile.md            <span class="grn"># JSON of flagged tells</span></pre>
-        <p>Zero runtime dependencies, stdlib only. <code>pipx install</code> works too.</p>
+        <p>On PyPI as <a href="https://pypi.org/project/de-slop-ai/"><code>de-slop-ai</code></a>; the command is <code>de-slop</code>. Zero runtime dependencies, stdlib only. <code>pipx install de-slop-ai</code> works too.</p>
       </div>
     </div>
   </section>
