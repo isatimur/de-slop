@@ -9,11 +9,15 @@ All notable changes to this project are documented here. Format follows
 ### Fixed
 - **Curly quotes no longer hide slop.** The rules match straight apostrophes,
   so typeset text ("It’s worth noting", "In today’s fast-paced world") scored
-  clean in the CLI. 49 of the 276 corpus texts lost at least one hit when
+  clean in the CLI. 49 of the 283 corpus texts lost at least one hit when
   typeset. The web page had worked around it; now both `flag_slop.py` and
   `docs/slop.js` read curly marks as straight ones. **Scores move** for any
   text with curly apostrophes: they can only go down, never up. Spans show the
   straight form.
+- **A quoted word no longer hides a reframe.** The `reframe` rule stopped at a
+  straight `"`, so "less like a \"checklist\" and more like a guided tour" went
+  unflagged. Both scanners now read through the mark, and `docs/index.html`
+  drops its own normaliser in favour of the one in `slop.js`.
 
 ### Added
 - `tests/check_js_behaviour.py`, in CI: every corpus text, typed and typeset,
