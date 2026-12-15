@@ -30,9 +30,25 @@ const fs = require("fs");
 const root = {};
 new Function("window", fs.readFileSync(process.argv[1], "utf8")).call(root, root);
 const texts = JSON.parse(fs.readFileSync(0, "utf8"));
-const out = texts.map(t => root.HHSlop.flag(t).map(h => [h.line, h.type]));
+const out = texts.map(t => root.HHSlop.flag(t).map(h => [h.line, h.type, h.span]));
 process.stdout.write(JSON.stringify(out));
 """
+
+# The corpus is one line per text, so it cannot show a line number moving.
+# These can: typeset marks on earlier lines, the hits on a later one.
+_MULTILINE = [
+    ("We shipped the parser on Monday.\n\nThe team’s tests came first.\n"
+     "It’s worth noting that “in today’s fast-paced world” this matters.",
+     [(4, "hedge", "It's worth noting"),
+      (4, "stakes", "in today's fast-paced world")]),
+    ("“Quoted opening,” she said.\r\nIt’s worth noting that it held.",
+     [(2, "hedge", "It's worth noting")]),
+]
+
+
+def hit_key(h):
+    """A hit as (line, type, span). Both scanners report spans in straight form."""
+    return (h["line"], h["type"], h["span"])
 
 
 def curly(text):
@@ -50,14 +66,20 @@ def curly(text):
     return "".join(out)
 
 
-def corpus_texts():
-    texts = []
+def corpus_rows():
+    """Every corpus row as (text, expected types). Only slop rows expect types."""
+    rows = []
     for name in ("clean.jsonl", "slop.jsonl", "overcorrection.jsonl"):
         with open(os.path.join(_ROOT, "tests", "corpus", name), encoding="utf-8") as f:
             for line in f:
                 if line.strip():
-                    texts.append(json.loads(line)["text"])
-    return texts
+                    row = json.loads(line)
+                    rows.append((row["text"], row["expect"] if name == "slop.jsonl" else []))
+    return rows
+
+
+def corpus_texts():
+    return [text for text, _ in corpus_rows()]
 
 
 def js_hits(texts):
@@ -72,29 +94,48 @@ def js_hits(texts):
 
 
 def main():
-    base = corpus_texts()
-    texts = base + [curly(t) for t in base]
+    rows = corpus_rows()
+    base = [text for text, _ in rows]
+    multi = [text for text, _ in _MULTILINE]
+    texts = base + [curly(t) for t in base] + multi
     n_typeset = sum(1 for t in base if curly(t) != t)
-    js = js_hits(texts)
+    js = [Counter(map(tuple, hits)) for hits in js_hits(texts)]
+    py = [Counter(hit_key(h) for h in flag(t)) for t in texts]
     problems = []
-    for text, jh in zip(texts, js):
-        ph = Counter((h["line"], h["type"]) for h in flag(text))
-        if ph != Counter(tuple(x) for x in jh):
+    # A check that compares nothing passes; refuse to.
+    if not base or not n_typeset or not any(py) or not any(js):
+        raise SystemExit(f"FAIL: nothing to compare ({len(base)} texts, "
+                         f"{n_typeset} typeset, hits: python {sum(map(len, py))}, "
+                         f"js {sum(map(len, js))})")
+    # 1. Both scanners report the same hits, spans included, for every text.
+    for text, ph, jh in zip(texts, py, js):
+        if ph != jh:
             problems.append(f"  {text[:70]!r}\n    python {sorted(ph.elements())}\n"
-                            f"    js     {sorted(tuple(x) for x in jh)}")
-    # Typesetting must not change what either scanner finds. Hits compare by
-    # line and type; spans differ only in the quote marks themselves.
+                            f"    js     {sorted(jh.elements())}")
+    # 2. Typesetting changes nothing either scanner finds. Spans come back in
+    #    straight form, so typed and typeset hits are equal, spans included.
     n = len(base)
     for i, t in enumerate(base):
-        straight = Counter((h["line"], h["type"]) for h in flag(t))
-        typeset = Counter((h["line"], h["type"]) for h in flag(texts[n + i]))
-        if straight != typeset:
-            problems.append(f"  python, typeset {t[:60]!r}\n    straight {sorted(straight.elements())}"
-                            f"\n    typeset  {sorted(typeset.elements())}")
-        if Counter(map(tuple, js[i])) != Counter(map(tuple, js[n + i])):
-            problems.append(f"  js, typeset {t[:60]!r}")
+        for name, hits in (("python", py), ("js", js)):
+            if hits[i] != hits[n + i]:
+                problems.append(f"  {name}, typeset {t[:60]!r}\n"
+                                f"    straight {sorted(hits[i].elements())}\n"
+                                f"    typeset  {sorted(hits[n + i].elements())}")
+    # 3. The JS scanner finds what the corpus expects on its own, so a bug
+    #    shared by both scanners cannot hide behind their agreement.
+    for (text, expect), jh in zip(rows, js):
+        missing = set(expect) - {key[1] for key in jh}
+        if missing:
+            problems.append(f"  js misses {sorted(missing)} in {text[:60]!r}")
+    # 4. Line numbers survive typeset marks on earlier lines.
+    for (text, want), ph, jh in zip(_MULTILINE, py[2 * n:], js[2 * n:]):
+        for name, hits in (("python", ph), ("js", jh)):
+            if hits != Counter(want):
+                problems.append(f"  {name}, multi-line {text[:40]!r}\n"
+                                f"    want {sorted(want)}\n    got  {sorted(hits.elements())}")
     print(f"behaviour parity: {len(texts)} texts ({len(base)} corpus + "
-          f"{len(base)} typeset, {n_typeset} of them changed by typesetting)")
+          f"{len(base)} typeset, {n_typeset} of them changed by typesetting, "
+          f"{len(multi)} multi-line)")
     if problems:
         print(f"FAIL: {len(problems)} text(s) flagged differently:")
         print("\n".join(problems[:20]))

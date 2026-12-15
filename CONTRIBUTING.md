@@ -19,9 +19,12 @@ python3 tests/rewrite_eval.py              # fidelity rewrite-contract fixtures
 python3 tests/check_no_deps.py             # stdlib-only guard
 python3 tests/check_js_parity.py           # docs/slop.js mirrors the Python rule set
 python3 scripts/build_adapters.py --check  # adapters + plugin copy in sync with source
+python3 tests/check_version_sync.py        # every version string matches
+python3 tests/check_bench_page.py          # benchmarks page renders from results
+python3 tests/check_js_behaviour.py        # docs/slop.js flags each text as the CLI does (needs Node)
 ```
 
-All six must pass. The matrix (Python 3.9–3.13) runs the same checks on every PR.
+All nine must pass. The matrix (Python 3.9–3.13) runs the same checks on every PR.
 
 ## The highest-value contribution: a labeled sample
 
