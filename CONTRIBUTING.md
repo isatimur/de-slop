@@ -22,9 +22,10 @@ python3 scripts/build_adapters.py --check  # adapters + plugin copy in sync with
 python3 tests/check_version_sync.py        # every version string matches
 python3 tests/check_bench_page.py          # benchmarks page renders from results
 python3 tests/check_js_behaviour.py        # docs/slop.js flags each text as the CLI does (needs Node)
+python3 tests/check_skill_eval.py          # skill eval's report parser and flag checks, offline
 ```
 
-All nine must pass. The matrix (Python 3.9–3.13) runs the same checks on every PR.
+All ten must pass. The matrix (Python 3.9–3.13) runs the same checks on every PR.
 
 ## The highest-value contribution: a labeled sample
 

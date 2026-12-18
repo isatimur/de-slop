@@ -80,7 +80,9 @@ which tells the detector can and cannot see.
 **2. Judge.** Score each paragraph against `references/rubric.md` →
 `strong | moderate | weak | fail`, with a one-line reason. The bar is the
 hostile-editor test: *would this survive a red pen? does removing it lose
-anything?*
+anything?* A paragraph with one of the judgment-only tells from step 5 is not
+strong, even when every sentence is clean. Otherwise the audit that catches
+them never runs on it.
 
 **3. Triage** each paragraph below **strong**:
 - **Rewordable** — there's a real claim buried under hedging/filler → rewrite.
@@ -91,6 +93,12 @@ anything?*
   becomes "Documentation is essential to software projects", not "is part of".
   You may also flag it as generic, but do the trim.
 - **Hollow** — weak because there's no actual point → **flag, don't fabricate**.
+- **Held by tells you may not change** — the only tells left are inside quoted
+  speech (defined in `references/guardrails.md`), or are synonym cycling the
+  text never resolves → leave the paragraph as written and **flag each tell by
+  name** ("tell inside quoted speech: …", "possible synonym cycling: …"). These
+  tells still count when you judge the band, so nothing hides inside quote
+  marks. They are not a "couldn't reach strong" case.
 
 **4. Rewrite** the rewordable ones. Read `references/guardrails.md` before your
 first rewrite; it holds the fidelity rules the hard rules summarise. Subtract
@@ -100,9 +108,15 @@ the hedging, sharpen the existing claim, keep the meaning identical.
 **second audit**: ask "what still makes this read as AI?" and check the
 judgment-only tells in `references/slop-catalogue.md`. These are clean slop,
 synonym cycling, false ranges, -ing tails, and the closing moral. Fix them only
-by subtraction.
+by subtraction. One exception: if the text never says that two names mean the
+same thing, do not merge them. Merging would invent a fact. **Flag** the
+possible synonym cycling and ask instead.
 - Reached **strong** and the audit finds nothing → lock it in.
-- Still below → iterate (back to step 4). **Maximum 3 passes total.**
+- Below strong only because of tells you may not change (step 3) → stop. Keep
+  the text; those tells are already flagged by name. Do not iterate, and do
+  not add "couldn't reach strong".
+- Still below for any other reason → iterate (back to step 4). **Maximum 3
+  passes total.**
 - After 3 passes still not strong → keep the best version and **flag it**
   ("couldn't reach strong — may need a real claim, not better words").
 

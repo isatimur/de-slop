@@ -157,6 +157,23 @@ To run the latest `main` instead, swap the package name for
 `git+https://github.com/isatimur/de-slop`. Or score text with no install at all
 in the **[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
 
+### Why does a quote count against my score?
+
+The CLI scores every word, including words inside quote marks. If you quote a
+speaker who says "really tricky", that hit counts. The skill counts it too,
+but it never rewrites quoted speech. It names the tell in its Flags instead, so
+you can see which slop is the speaker's (see `references/guardrails.md`).
+
+The CLI does not drop quoted words from the score, for two reasons. Quote marks
+do not prove anyone said the words: scare quotes around "seamless" are the
+writer's own. And on the quote-heavy prose we measured, masking every quoted
+word changed no paragraph's band.
+
+A per-hit `in_quotes` tag is the useful form, and it is not built yet. Two
+things come first: hits must record their position in the line, and the CLI
+must apply the quoted-speech definition from `references/guardrails.md`.
+Open an issue if you need it.
+
 ## Layout
 
 ```

@@ -41,3 +41,5 @@ jobs:
       # ubuntu runners ship; the check fails rather than skips without it.
       - name: Web scorer flags the same text the same way
         run: python3 tests/check_js_behaviour.py
+      - name: Skill eval parser and flag checks (offline)
+        run: python3 tests/check_skill_eval.py

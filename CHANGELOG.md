@@ -18,12 +18,45 @@ All notable changes to this project are documented here. Format follows
   straight `"`, so "less like a \"checklist\" and more like a guided tour" went
   unflagged. Both scanners now read through the mark, and `docs/index.html`
   drops its own normaliser in favour of the one in `slop.js`.
+- **Judgment-only tells now reach the audit.** The loop ran its second audit
+  (synonym cycling, false ranges, -ing tails, the closing moral) only on
+  paragraphs scored below strong, so a clean-sounding paragraph that cycled
+  synonyms was never checked. Step 2 now holds such a paragraph below strong.
+  Step 5 also stops telling the model to fix synonym cycling by merging names
+  the text never says are one thing; it flags and asks instead.
+  Skill eval, 27 cases, Sonnet judges, runs on `main` → runs with the fix:
+  gpt-5.6-sol 23, 22 → 25, 24 (synonym cycling 0/2 → 2/2); Sonnet 26 → 27, 27;
+  gpt-6-luna 25, 24, 24 → 22, 23, 23, 25 (synonym cycling 0/3 → 0/4): no gain,
+  a possible regression, cause unknown; the ranges overlap.
 
 ### Added
 - `tests/check_js_behaviour.py`, in CI: every corpus text, typed and typeset,
   through both scanners, comparing hits. The old parity check compared rule
   names and weights only, which is how the two came apart.
-- Corpus: two typeset slop samples and one typeset clean sample.
+- Corpus: two typeset slop samples, one typeset clean sample, and a quoted
+  reframe in both quote styles.
+- **Quoted speech has one definition**, in `references/guardrails.md`: double
+  quote marks, straight or curly, opened and closed inside one paragraph.
+- **Tells the skill may not change get named, not looped.** A paragraph held
+  below strong only by tells inside quoted speech, or by synonym cycling the
+  text never resolves, is left as written and each tell is flagged by name
+  (SKILL.md step 3). Those tells still count toward the band, so scare quotes
+  hide nothing. Before, such a paragraph ran three passes and ended with a
+  misleading "couldn't reach strong" flag.
+- README: "Why does a quote count against my score?" The CLI still scores
+  quoted words, and the README says why and what a per-hit tag would need.
+- Skill eval: a case can list flags it must raise (`must_flag`) and flags it
+  must not (`must_not_flag`), as regular expressions over the Flags text.
+  `e2e-protected-quote` and `e2e-synonym-cycling` use `must_not_flag` for
+  "couldn't reach strong" in any of its wordings. New case `e2e-scare-quotes`
+  must name "game-changer" and "cutting-edge" in Flags.
+- `tests/check_skill_eval.py`, in CI: the eval's report parser and flag checks
+  on canned reports, with no model. It caught two parser bugs, now fixed:
+  "**Flags:** None; possible synonym cycling: …" counted as no flag, and a
+  body line starting "Flags are…" split the report.
+- SKILL.md step 5 stops the loop for a paragraph held below strong only by
+  tells it may not change, so it never ends with "couldn't reach strong".
+  The quoted-speech definition says how marks pair.
 
 ## [0.7.3] — 2026-12-10
 

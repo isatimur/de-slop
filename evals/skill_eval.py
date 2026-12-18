@@ -12,7 +12,9 @@ For each case it:
   2. PARSES the report (Humanized text / Change log / Flags).
   3. CHECKS deterministically: must_keep spans survive verbatim, must_drop
      spans are gone, forbidden invented tokens are absent, the detector finds
-     no new surface slop, unchanged cases stay unchanged, flag cases flag.
+     no new surface slop, unchanged cases stay unchanged, flag cases flag,
+     and the Flags text matches every must_flag pattern and no must_not_flag
+     pattern.
   4. JUDGES with two LLM judges, each with one lens:
        - fidelity judge: did the rewrite add or lose any claim?
        - editor judge: right decision, slop gone, no over-correction?
@@ -121,21 +123,27 @@ def run_skill(case, args):
 
 # --- report parsing ---------------------------------------------------------
 
+# A heading is the name alone, or the name followed by ":" or emphasis
+# ("**Flags:** …"). A body line such as "Flags are rare here." is not one.
 _SECTION = re.compile(
-    r"^\s*(?:#{1,6}\s*|\*\*)?\s*(humani[sz]ed text|change ?log|flags)\b[^\n]*$",
+    r"^\s*(?:#{1,6}\s*|\*\*)?\s*(humani[sz]ed text|change ?log|flags)\b"
+    r"(\s*(?:[:*_][^\n]*)?)$",
     re.I | re.M)
 
 
 def parse_report(raw):
     """Split the report into its three sections. Missing ones come back ''."""
     out = {"humanized": "", "changelog": "", "flags": "", "parsed": False}
-    marks = [(m.start(), m.end(), m.group(1).lower().replace(" ", ""))
+    # Text on the heading line itself ("**Flags:** None; …") belongs to the
+    # section; dropping it once let a flag on that line slip past the checks.
+    marks = [(m.start(), m.end(), m.group(1).lower().replace(" ", ""),
+              re.sub(r"^[\s*:_]+", "", m.group(2)).strip())
              for m in _SECTION.finditer(raw)]
     key = {"humanizedtext": "humanized", "humanisedtext": "humanized",
            "changelog": "changelog", "flags": "flags"}
-    for i, (_, end, name) in enumerate(marks):
+    for i, (_, end, name, rest) in enumerate(marks):
         stop = marks[i + 1][0] if i + 1 < len(marks) else len(raw)
-        body = raw[end:stop].strip()
+        body = (rest + "\n" + raw[end:stop]).strip()
         k = key.get(name)
         if k and not out[k]:
             out[k] = body
@@ -165,10 +173,17 @@ def _weight(text):
     return len(flag(text))
 
 
+def _plain(s):
+    """Normalised text without Markdown emphasis. Underscores stay: they join
+    identifiers such as snake_case, and stripping them would merge words."""
+    return _norm(re.sub(r"\*+|`", "", s))
+
+
 def _flag_raised(report):
-    flags = _norm(report["flags"])
-    return bool(flags) and not re.match(
-        r"[-*\s]*(none\b|no flags\b|n/?a\b|nothing( to flag)?\b)", flags)
+    # "None." means no flag; "None; possible synonym cycling: …" raises one.
+    flags = _plain(report["flags"])
+    return bool(flags) and not re.fullmatch(
+        r"[-\s]*(none|no flags|n/?a|nothing( to flag)?)[\s.!]*", flags)
 
 
 def deterministic(case, report):
@@ -198,6 +213,16 @@ def deterministic(case, report):
             fails.append(f"strong prose was changed (similarity {ratio:.2f})")
     if case["decision"] == "flag" and not _flag_raised(report):
         fails.append("expected a flag; Flags section is empty")
+    # must_flag / must_not_flag are regular expressions, matched against the
+    # Flags text with emphasis stripped, so "reach **strong**" still counts
+    # and a reworded flag ("could not get to strong") is still caught.
+    plain_flags = _plain(report["flags"])
+    for pat in case.get("must_flag", []):
+        if not re.search(pat, plain_flags):
+            fails.append(f"did not flag: {pat!r}")
+    for pat in case.get("must_not_flag", []):
+        if re.search(pat, plain_flags):
+            fails.append(f"raised a flag it must not: {pat!r}")
     return fails
 
 
