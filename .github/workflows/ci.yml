@@ -37,3 +37,7 @@ jobs:
         run: python3 tests/check_js_parity.py
       - name: Benchmark page renders
         run: python3 tests/check_bench_page.py
+      # Same texts through both scanners, typed and typeset. Needs Node, which
+      # ubuntu runners ship; the check fails rather than skips without it.
+      - name: Web scorer flags the same text the same way
+        run: python3 tests/check_js_behaviour.py

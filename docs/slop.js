@@ -104,7 +104,7 @@
     ["tradeoff", "tradeoff-free promise",
       /\bwithout (sacrificing|compromising)( on)?( the| your| its)? (quality|performance|security|flexibility|speed|control|accuracy|reliability)(?=[.,;:!?)]|\s+(and|or)\b|$)/gi],
     ["reframe", "less-like / more-like reframe",
-      /\bless (like|about) [^.,;:!?"]{1,40}? (and )?more (like|as|about)\b/gi],
+      /\bless (like|about) [^.,;:!?]{1,40}? (and )?more (like|as|about)\b/gi],
     ["ingtail", "trailing significance participle",
       /,\s+(highlighting|underscoring|underlining|emphasizing|reflecting|showcasing|symbolizing|signaling|demonstrating|illustrating)\s+(?!on\b|about\b|that\b|how\b|no\b)[^,.;:]{0,30}?\b(commitment|importance|significance|influence|legacy|dedication)\b/gi],
     ["fauxinsight", "faux-insight setup",
@@ -156,7 +156,12 @@
     return hits;
   }
 
+  // Curly quotes read as straight ones, one character for one, so typeset
+  // text flags the same as typed text. Mirrors flag_slop._TYPESET.
+  function normalise(text) { return text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"'); }
+
   function flag(text) {
+    text = normalise(text);
     var hits = [];
     splitLines(text).forEach(function (line, i) {
       RULES.forEach(function (rule) {

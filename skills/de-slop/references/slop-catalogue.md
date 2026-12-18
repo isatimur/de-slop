@@ -59,7 +59,7 @@ candidates; the rubric (`rubric.md`) decides bands; this file explains the tells
 | Brochure register | Travel-copy adjectives standing in for facts | `brochure` | "Nestled in the heart of the old town…" |
 | Reader-moment closer | Orders the reader to feel the weight | `emphasis_crutch` | "Read that again." |
 | Tradeoff-free promise | Claims a gain with no cost, which is rarely true | `tradeoff` | "Move fast without sacrificing reliability." |
-| Less-like / more-like reframe | A stock contrast standing in for a description | `reframe` | "It feels less like a tool and more like a teammate." |
+| Less-like / more-like reframe | A stock contrast standing in for a description | `reframe` | "It feels less like a tool and more like a teammate." A quoted word inside still counts: less like a "checklist" and more like a tour. |
 | Trailing significance participle | A fact, then an interpretation the source never argued | `ingtail` | "…opened in 2019, highlighting its commitment to growth." |
 | Faux-insight setup | Promises a secret, then states the ordinary | `fauxinsight` | "What nobody tells you is that the queue is the product." |
 | Staged "the part" reveal | Builds a drumroll before a plain point; low weight | `thepart` | "The useful part is that it runs offline." |
