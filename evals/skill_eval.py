@@ -12,7 +12,9 @@ For each case it:
   2. PARSES the report (Humanized text / Change log / Flags).
   3. CHECKS deterministically: must_keep spans survive verbatim, must_drop
      spans are gone, forbidden invented tokens are absent, the detector finds
-     no new surface slop, unchanged cases stay unchanged, flag cases flag.
+     no new surface slop, unchanged cases stay unchanged, flag cases flag,
+     and the Flags text matches every must_flag pattern and no must_not_flag
+     pattern.
   4. JUDGES with two LLM judges, each with one lens:
        - fidelity judge: did the rewrite add or lose any claim?
        - editor judge: right decision, slop gone, no over-correction?
@@ -121,8 +123,11 @@ def run_skill(case, args):
 
 # --- report parsing ---------------------------------------------------------
 
+# A heading is the name alone, or the name followed by ":" or emphasis
+# ("**Flags:** …"). A body line such as "Flags are rare here." is not one.
 _SECTION = re.compile(
-    r"^\s*(?:#{1,6}\s*|\*\*)?\s*(humani[sz]ed text|change ?log|flags)\b([^\n]*)$",
+    r"^\s*(?:#{1,6}\s*|\*\*)?\s*(humani[sz]ed text|change ?log|flags)\b"
+    r"(\s*(?:[:*_][^\n]*)?)$",
     re.I | re.M)
 
 
@@ -168,10 +173,17 @@ def _weight(text):
     return len(flag(text))
 
 
+def _plain(s):
+    """Normalised text without Markdown emphasis. Underscores stay: they join
+    identifiers such as snake_case, and stripping them would merge words."""
+    return _norm(re.sub(r"\*+|`", "", s))
+
+
 def _flag_raised(report):
-    flags = _norm(report["flags"])
-    return bool(flags) and not re.match(
-        r"[-*\s]*(none\b|no flags\b|n/?a\b|nothing( to flag)?\b)", flags)
+    # "None." means no flag; "None; possible synonym cycling: …" raises one.
+    flags = _plain(report["flags"])
+    return bool(flags) and not re.fullmatch(
+        r"[-\s]*(none|no flags|n/?a|nothing( to flag)?)[\s.!]*", flags)
 
 
 def deterministic(case, report):
@@ -201,13 +213,16 @@ def deterministic(case, report):
             fails.append(f"strong prose was changed (similarity {ratio:.2f})")
     if case["decision"] == "flag" and not _flag_raised(report):
         fails.append("expected a flag; Flags section is empty")
-    # Flags a case must not raise, e.g. "couldn't reach strong" on a paragraph
-    # whose only tell is the speaker's, inside quoted speech.
-    # Markdown emphasis is stripped first, so "reach **strong**" still counts.
-    plain_flags = _norm(re.sub(r"[*_`]", "", report["flags"]))
-    for s in case.get("must_not_flag", []):
-        if _norm(s) in plain_flags:
-            fails.append(f"raised a flag it must not: {s!r}")
+    # must_flag / must_not_flag are regular expressions, matched against the
+    # Flags text with emphasis stripped, so "reach **strong**" still counts
+    # and a reworded flag ("could not get to strong") is still caught.
+    plain_flags = _plain(report["flags"])
+    for pat in case.get("must_flag", []):
+        if not re.search(pat, plain_flags):
+            fails.append(f"did not flag: {pat!r}")
+    for pat in case.get("must_not_flag", []):
+        if re.search(pat, plain_flags):
+            fails.append(f"raised a flag it must not: {pat!r}")
     return fails
 
 

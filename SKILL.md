@@ -112,9 +112,14 @@ by subtraction. One exception: if the text never says that two names mean the
 same thing, do not merge them. Merging would invent a fact. **Flag** the
 possible synonym cycling and ask instead.
 - Reached **strong** and the audit finds nothing → lock it in.
-- Still below → iterate (back to step 4). **Maximum 3 passes total.**
+- Below strong only because of tells you may not change (step 3) → stop. Keep
+  the text; those tells are already flagged by name. Do not iterate, and do
+  not add "couldn't reach strong".
+- Still below for any other reason → iterate (back to step 4). **Maximum 3
+  passes total.**
 - After 3 passes still not strong → keep the best version and **flag it**
   ("couldn't reach strong — may need a real claim, not better words").
+
 **6. Document pass.** Once per document, check the structural tells in
 `references/slop-catalogue.md`: bold-label bullets, Title Case headings, a recap
 section, the same shape in every paragraph. Change the format only when it

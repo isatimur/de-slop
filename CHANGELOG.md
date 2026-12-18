@@ -45,10 +45,18 @@ All notable changes to this project are documented here. Format follows
   misleading "couldn't reach strong" flag.
 - README: "Why does a quote count against my score?" The CLI still scores
   quoted words, and the README says why and what a per-hit tag would need.
-- Skill eval: a case can list flags it must not raise (`must_not_flag`).
-  `e2e-protected-quote` uses it for "couldn't reach strong". New case
-  `e2e-scare-quotes`: tells inside the writer's own scare quotes must be
-  flagged.
+- Skill eval: a case can list flags it must raise (`must_flag`) and flags it
+  must not (`must_not_flag`), as regular expressions over the Flags text.
+  `e2e-protected-quote` and `e2e-synonym-cycling` use `must_not_flag` for
+  "couldn't reach strong" in any of its wordings. New case `e2e-scare-quotes`
+  must name "game-changer" and "cutting-edge" in Flags.
+- `tests/check_skill_eval.py`, in CI: the eval's report parser and flag checks
+  on canned reports, with no model. It caught two parser bugs, now fixed:
+  "**Flags:** None; possible synonym cycling: …" counted as no flag, and a
+  body line starting "Flags are…" split the report.
+- SKILL.md step 5 stops the loop for a paragraph held below strong only by
+  tells it may not change, so it never ends with "couldn't reach strong".
+  The quoted-speech definition says how marks pair.
 
 ## [0.7.3] — 2026-12-10
 
