@@ -290,6 +290,14 @@ The rubric is adapted from the **humanness** judge in
 [*From Copilot to Colleague*](https://fromcopilottocolleague.com/). This skill is
 the inverse of that judge: where the judge *measures* slop, this *removes* it.
 
+## More skills from the same author
+
+Each one turns a sentence into something you can print. All are free and MIT.
+
+- [comic-md](https://github.com/isatimur/comic-md): a lettered comic page.
+- [floorplan-md](https://github.com/isatimur/floorplan-md): a scaled floor plan.
+- [quiz-md](https://github.com/isatimur/quiz-md): a pub-quiz pack with answer sheets and a scoreboard.
+
 ## Contributing
 
 The highest-value contribution is a labeled sample: prose the skill got wrong, as
