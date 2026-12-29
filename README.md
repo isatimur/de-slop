@@ -32,7 +32,7 @@ Pick the line for your tool. Each one is a single step.
 | **Claude Code** (plugin, auto-updates) | `/plugin marketplace add isatimur/de-slop`, then `/plugin install de-slop@de-slop` |
 | **Any agent** (Claude Code, Cursor, Copilot, Gemini, Codex, 60+ more) | `npx skills add isatimur/de-slop` |
 | **Any chatbot**, no install | paste [`adapters/PROMPT.md`](adapters/PROMPT.md), then your text |
-| **Terminal** detector, no model | `uvx --from git+https://github.com/isatimur/de-slop de-slop draft.md` |
+| **Terminal** detector, no model | `uvx --from de-slop-ai de-slop draft.md` |
 
 Then say *"humanize this"*, *"de-slop this"*, or *"this reads like ChatGPT"*.
 You get the same three-part report every time: **Humanized text**, **Change

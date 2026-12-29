@@ -41,8 +41,7 @@ who lands on 3 stars and no listings bounces. So the discovery + proof layer goe
 The most persuasive thing you can show is the tool judging *itself*:
 
 ```bash
-uvx --from git+https://github.com/isatimur/de-slop \
-  de-slop README.md --score
+uvx --from de-slop-ai de-slop README.md --score
 ```
 
 Screenshot the run showing the README/SKILL/rubric scoring `strong` under the

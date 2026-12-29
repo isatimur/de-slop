@@ -6,6 +6,14 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- Website: the manual Claude Code install still cloned the whole repo into
+  `~/.claude/skills/`, where 0.8.0 has no `SKILL.md` to find. It now copies
+  `skills/de-slop/`.
+- Website: the `AGENTS.md` and `GEMINI.md` commands append to a file you
+  already have. They used to overwrite it.
+- README: the one-off CLI command installs from PyPI, not from GitHub `main`.
+
 ## [0.8.0] — 2026-12-29
 
 ### Changed
