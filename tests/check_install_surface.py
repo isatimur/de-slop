@@ -36,7 +36,9 @@ OVERWRITES = [
     re.compile(r"(?<!>)>(?!>)\|?\s*" + USER_FILE),
     re.compile(r"(?:\s-[A-Za-z]*o|--output)[\s=]+" + USER_FILE),
     re.compile(r"\btee\s+(?!-a\b|--append\b)" + USER_FILE),
-    re.compile(r"\b(?:cp|mv)\s[^|;&]*\s" + USER_FILE + r"\s*(?:$|[|;&])"),
+    re.compile(r"\b(?:cp|mv)\s[^|;&#]*" + USER_FILE),
+    re.compile(r"\bcurl\b[^|;&]*(?:\s-[A-Za-z]*O|--remote-name)[^|;&]*"
+               r"(?:AGENTS|GEMINI)\.md"),
 ]
 WHOLE_REPO_CLONES = [
     re.compile(r"\bclone\b[^&|;]*\.claude/skills"),
@@ -90,6 +92,8 @@ def exists_in_repo(path):
 
 def exists_on_site(path):
     base = os.path.normpath(os.path.join(SITE_ROOT, path.lstrip("/")))
+    if not (base + os.sep).startswith(SITE_ROOT + os.sep):
+        return False
     return any(os.path.exists(os.path.join(_ROOT, candidate))
                for candidate in (base, base + ".html",
                                  os.path.join(base, "index.html")))
