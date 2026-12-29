@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # PyPI rejects "de-slop" as too close to the existing "deslop" project.
 # The installed command is still `de-slop`.
 name = "de-slop-ai"
-version = "0.7.3"
+version = "0.8.0"
 description = "Deterministic AI-slop pre-flagger for the de-slop skill — zero dependencies, stdlib only."
 readme = "README.md"
 requires-python = ">=3.9"

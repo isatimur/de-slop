@@ -6,6 +6,16 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-29
+
+### Changed
+- **An install copies only the skill.** `npx skills add isatimur/de-slop` used
+  to copy the whole repo, with its tests, website and benchmark code, because a
+  `SKILL.md` sat at the repo root. The only `SKILL.md` is now
+  `skills/de-slop/SKILL.md`, so an install holds the skill, its four reference
+  files and `flag_slop.py`. If you cloned the repo into `~/.claude/skills/`,
+  copy `skills/de-slop/` there instead.
+
 ### Fixed
 - **Curly quotes no longer hide slop.** The rules match straight apostrophes,
   so typeset text ("It’s worth noting", "In today’s fast-paced world") scored

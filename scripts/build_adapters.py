@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the canonical skill into every AI tool's native format.
 
-SINGLE SOURCE OF TRUTH: `SKILL.md` + `references/{rubric,guardrails,examples}.md`.
+SOURCE: `skills/de-slop/SKILL.md` + `references/{rubric,guardrails,examples}.md`.
 This script reads them and renders one self-contained adapter per target tool, so
 the skill can be dropped into Cursor, GitHub Copilot, Codex/Amp (AGENTS.md),
 Gemini, Windsurf, or pasted into any chatbot — all from the same source. Edit the
@@ -65,7 +65,7 @@ def _strip_h1(md):
 
 def build_core(include_examples=False):
     """Assemble the self-contained skill body shared by every adapter."""
-    fm, body = _split_frontmatter(_read("SKILL.md"))
+    fm, body = _split_frontmatter(_read("skills", "de-slop", "SKILL.md"))
     # Drop the source-only "## References" section (those files won't travel with
     # a single copied adapter); we inline the essentials instead.
     skill_body = re.split(r"\n##\s+References\b", body)[0].rstrip()
@@ -161,17 +161,12 @@ TARGETS = [
 ]
 
 
-# The Claude Code plugin ships `skills/de-slop/`, a byte copy of the runtime
-# skill. Listing it here makes `--check` catch drift in CI.
 PLUGIN_MIRROR = [
-    "SKILL.md",
     "references/examples.md",
     "references/guardrails.md",
     "references/rubric.md",
     "references/slop-catalogue.md",
-    "scripts/build_adapters.py",
     "scripts/flag_slop.py",
-    "scripts/setup-github.sh",
 ]
 
 
