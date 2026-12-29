@@ -527,44 +527,46 @@ RESULT: <span class="grn">PASS</span></pre>
     <div class="tool-grid">
       <div class="tcard reveal">
         <h4>Claude Code <span class="badge">manual</span></h4>
-        <pre>git clone https://github.com/isatimur/de-slop
-mkdir -p ~/.claude/skills
-cp -R de-slop/skills/de-slop ~/.claude/skills/</pre>
-        <p>Then ask: <em>"humanize this."</em></p>
+        <pre>tmp="$(mktemp -d)" &amp;&amp; git clone --depth 1 \
+ https://github.com/isatimur/de-slop "$tmp/de-slop" \
+ &amp;&amp; mkdir -p ~/.claude/skills \
+ &amp;&amp; rm -rf ~/.claude/skills/de-slop \
+ &amp;&amp; cp -R "$tmp/de-slop/skills/de-slop" ~/.claude/skills/</pre>
+        <p>It replaces any earlier copy. Then ask: <em>"humanize this."</em></p>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/skills/de-slop/SKILL.md">SKILL.md ↗</a>
       </div>
       <div class="tcard reveal" style="transition-delay:.05s">
         <h4>Cursor <span class="badge">.mdc rule</span></h4>
-        <pre>mkdir -p .cursor/rules && curl -o \
+        <pre>mkdir -p .cursor/rules &amp;&amp; curl -fsS -o \
  .cursor/rules/de-slop.mdc \
  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/cursor/de-slop.mdc</pre>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/cursor/de-slop.mdc">adapters/cursor/…mdc ↗</a>
       </div>
       <div class="tcard reveal" style="transition-delay:.1s">
         <h4>GitHub Copilot <span class="badge">instructions</span></h4>
-        <pre>mkdir -p .github/instructions && curl -o \
+        <pre>mkdir -p .github/instructions &amp;&amp; curl -fsS -o \
  .github/instructions/de-slop.instructions.md \
  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/copilot/de-slop.instructions.md</pre>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/copilot/de-slop.instructions.md">adapters/copilot/… ↗</a>
       </div>
       <div class="tcard reveal">
         <h4>Codex &amp; agents <span class="badge">AGENTS.md</span></h4>
-        <pre>curl -fsS \
- https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md \
+        <pre>grep -qs build_adapters.py AGENTS.md || { echo; curl -fsS \
+ https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md; } \
  &gt;&gt; AGENTS.md</pre>
-        <p>The cross-tool standard — also read by Amp, Jules, Pi, Hermes, OpenCLAW.</p>
+        <p>Appends once and keeps what you have. The cross-tool standard — also read by Amp, Jules, Pi, Hermes, OpenCLAW.</p>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/AGENTS.md">adapters/AGENTS.md ↗</a>
       </div>
       <div class="tcard reveal" style="transition-delay:.05s">
         <h4>Gemini CLI <span class="badge">GEMINI.md</span></h4>
-        <pre>curl -fsS \
- https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/gemini/GEMINI.md \
+        <pre>grep -qs build_adapters.py GEMINI.md || { echo; curl -fsS \
+ https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/gemini/GEMINI.md; } \
  &gt;&gt; GEMINI.md</pre>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/gemini/GEMINI.md">adapters/gemini/GEMINI.md ↗</a>
       </div>
       <div class="tcard reveal" style="transition-delay:.1s">
         <h4>Windsurf <span class="badge">rule</span></h4>
-        <pre>mkdir -p .windsurf/rules && curl -o \
+        <pre>mkdir -p .windsurf/rules &amp;&amp; curl -fsS -o \
  .windsurf/rules/de-slop.md \
  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/windsurf/de-slop.md</pre>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/windsurf/de-slop.md">adapters/windsurf/… ↗</a>

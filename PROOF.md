@@ -9,21 +9,23 @@ Reproduce it yourself — zero dependencies, any Python 3.9+:
 git clone https://github.com/isatimur/de-slop && cd de-slop
 python3 scripts/flag_slop.py --score README.md
 python3 scripts/flag_slop.py --score skills/de-slop/SKILL.md
+python3 scripts/flag_slop.py --score references/guardrails.md
+python3 scripts/flag_slop.py --score references/rubric.md
 ```
 
-## Result (run on this repo, v0.6.0)
+## Result (run on this repo, v0.8.0)
 
 | Document | Band | Score | Detector hits |
 |---|---|---|---|
-| `SKILL.md` | **strong** | 89 / 100 | 4 |
-| `references/guardrails.md` | **strong** | 100 / 100 | 0 |
+| `skills/de-slop/SKILL.md` | **strong** | 87 / 100 | 6 |
+| `references/guardrails.md` | **strong** | 97 / 100 | 1 |
 | `references/rubric.md` | **strong** | 97 / 100 | 1 |
-| `README.md` | **strong** | 97 / 100 | 4 |
+| `README.md` | **strong** | 95 / 100 | 8 |
 
-Every core document lands in the top band. All four `SKILL.md` hits are the
-residue the skill teaches a model to spot, quoted as examples:
-`utm_source=chatgpt.com`, `[Your Name]`, "Would you like me to", "as of my last
-knowledge update".
+Every core document lands in the top band. All six `SKILL.md` hits are slop
+the skill teaches a model to spot, quoted as examples: `utm_source=chatgpt.com`,
+`[Your Name]`, "Would you like me to", "as of my last knowledge update", "is an
+important part of", "is an essential part of".
 
 ## Model evals (v0.6.0, 2026-12-06)
 

@@ -13,6 +13,25 @@ All notable changes to this project are documented here. Format follows
 - Website: the `AGENTS.md` and `GEMINI.md` commands append to a file you
   already have. They used to overwrite it.
 - README: the one-off CLI command installs from PyPI, not from GitHub `main`.
+- The manual Claude Code install is one chained command. It clones to a temp
+  folder and replaces an earlier copy, so an old whole-repo clone in
+  `~/.claude/skills/de-slop` leaves no stale files behind.
+- The `AGENTS.md` and `GEMINI.md` commands append only once. A second run used
+  to add a second copy.
+- README: the manual install table says "append" for `AGENTS.md` and
+  `GEMINI.md`. It said "copy", which overwrites a file you already have.
+- Every `curl` install command uses `-f`, so a 404 no longer becomes the rule
+  file.
+- Docs: "an install copies only the skill" holds for `npx skills add` and the
+  manual copy. The Claude Code plugin installs from the repo root.
+- `PROOF.md`: the scores match what the commands print at 0.8.0.
+
+### Added
+- CI check `tests/check_install_surface.py`. It fails when a `SKILL.md` appears
+  outside `skills/de-slop/`, when that folder holds a file an install should
+  not copy, when a repo link in the README or the website points at a missing
+  file, or when an install command clones the whole repo into `.claude/skills`
+  or overwrites `AGENTS.md` or `GEMINI.md`.
 
 ## [0.8.0] — 2026-12-29
 
