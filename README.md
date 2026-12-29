@@ -185,6 +185,16 @@ things come first: hits must record their position in the line, and the CLI
 must apply the quoted-speech definition from `references/guardrails.md`.
 Open an issue if you need it.
 
+## Languages
+
+The detector and its corpus are English only. Do not trust its score on other
+languages: it scores Spanish slop as clean, and it reads the normal Russian or
+Spanish dash as a tell. The skill itself still works there. It skips the
+detector, judges by the rubric, and keeps every fidelity rule, but no test
+measures that yet. Spanish comes first
+([#33](https://github.com/isatimur/de-slop/issues/33)). A language joins the
+detector when it has a native reviewer and its own clean corpus.
+
 ## Layout
 
 ```
