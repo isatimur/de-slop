@@ -313,6 +313,7 @@
   .tcard .badge{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--red-deep);border:1px solid var(--rule-strong);border-radius:2px;padding:2px 6px}
   .tcard code, .tcard pre{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:#171411;color:#d8cfbe;border-radius:3px;padding:10px 12px;display:block;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
   .tcard p{font-size:15px;color:var(--ink-soft)}
+  .tcard p code{display:inline;background:var(--paper-deep);color:inherit;padding:1px 5px;border-radius:2px}
   .tcard a.file{font-family:var(--mono);font-size:12px;color:var(--red-deep);text-decoration:none;margin-top:auto}
   .tcard a.file:hover{text-decoration:underline}
   .tcard.wide{grid-column:1/-1}
@@ -526,8 +527,9 @@ RESULT: <span class="grn">PASS</span></pre>
     <div class="tool-grid">
       <div class="tcard reveal">
         <h4>Claude Code <span class="badge">manual</span></h4>
-        <pre>git clone https://github.com/isatimur/de-slop \
-  ~/.claude/skills/de-slop</pre>
+        <pre>git clone https://github.com/isatimur/de-slop
+mkdir -p ~/.claude/skills
+cp -R de-slop/skills/de-slop ~/.claude/skills/</pre>
         <p>Then ask: <em>"humanize this."</em></p>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/skills/de-slop/SKILL.md">SKILL.md ↗</a>
       </div>
@@ -547,15 +549,17 @@ RESULT: <span class="grn">PASS</span></pre>
       </div>
       <div class="tcard reveal">
         <h4>Codex &amp; agents <span class="badge">AGENTS.md</span></h4>
-        <pre>curl -o AGENTS.md \
- https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md</pre>
+        <pre>curl -fsS \
+ https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md \
+ &gt;&gt; AGENTS.md</pre>
         <p>The cross-tool standard — also read by Amp, Jules, Pi, Hermes, OpenCLAW.</p>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/AGENTS.md">adapters/AGENTS.md ↗</a>
       </div>
       <div class="tcard reveal" style="transition-delay:.05s">
         <h4>Gemini CLI <span class="badge">GEMINI.md</span></h4>
-        <pre>curl -o GEMINI.md \
- https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/gemini/GEMINI.md</pre>
+        <pre>curl -fsS \
+ https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/gemini/GEMINI.md \
+ &gt;&gt; GEMINI.md</pre>
         <a class="file" href="https://github.com/isatimur/de-slop/blob/main/adapters/gemini/GEMINI.md">adapters/gemini/GEMINI.md ↗</a>
       </div>
       <div class="tcard reveal" style="transition-delay:.1s">
