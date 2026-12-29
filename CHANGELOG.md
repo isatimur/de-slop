@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-29
+
 ### Changed
 - **Keep the strength, in both directions.** The skill used to turn "played a
   pivotal role in" into "played a role in". That weakens the claim. A degree
@@ -44,7 +46,7 @@ All notable changes to this project are documented here. Format follows
   file.
 - Docs: "an install copies only the skill" holds for `npx skills add` and the
   manual copy. The Claude Code plugin installs from the repo root.
-- `PROOF.md`: the scores match what the commands print at 0.8.0.
+- `PROOF.md`: the scores match what the commands print at 0.8.1.
 - The `AGENTS.md` and `GEMINI.md` commands fetch first and write second, so a
   failed download leaves your file untouched.
 - The `AGENTS.md` and `GEMINI.md` adapters say "append this", not "drop" or
