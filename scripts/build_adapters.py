@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 """Render the canonical skill into every AI tool's native format.
 
-This script reads them and renders one self-contained adapter per target tool, so
-the skill can be dropped into Cursor, GitHub Copilot, Codex/Amp (AGENTS.md),
-Gemini, Windsurf, or pasted into any chatbot — all from the same source. Edit the
-source once, run this, and every adapter regenerates identically.
-
 Zero dependencies (stdlib only), like the rest of the project.
 
 Usage:
