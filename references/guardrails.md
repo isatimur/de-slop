@@ -12,20 +12,23 @@ Apply these to every rewrite. The goal is to remove slop, not to perform
 - You may **not add** a claim, opinion, statistic, example, or stance that was not
   already in the source. If the point isn't there, that's a HOLLOW span — flag it,
   don't fill it.
-- **Never strengthen.** Keep causation, modality and scope as strong as the
-  source has them, and no stronger. "Tests can help catch regressions" may
-  become "Tests help catch regressions", not "Tests catch regressions". "Played
-  a pivotal role in adoption" may become "played a role in adoption": the praise
-  goes, the causal link stays. It may not become "drove adoption" (stronger) or
-  "adoption grew after the release" (the cause is lost). Delete a hedge when it is empty: a stem like "it's worth
+- **Keep the strength.** Keep causation, modality and scope as strong as the
+  source has them, no stronger and no weaker. "Tests can help catch
+  regressions" may become "Tests help catch regressions", not "Tests catch
+  regressions". A degree word is part of the claim, so say it in a plain word:
+  "played a pivotal role in adoption" may become "was key to adoption". It may
+  not become "drove adoption" (stronger), "played a role in adoption" (weaker)
+  or "adoption grew after the release" (the cause is lost). Delete a hedge when it is empty: a stem like "it's worth
   noting", or a stack like "can often". Keep one qualifier that limits the
   claim.
 - **Keep conditions and obligations.** A deletion must not drop a condition,
   limit or duty: "only on Linux", "unless the cache is cold", "must be signed",
   "for teams under 50". These look like padding and carry the meaning.
 - **Praise is not a claim.** Evaluative words the source does not support
-  ("breathtaking", "vibrant", "rich cultural heritage", "pivotal") are opinion.
-  Cut the praise word and keep the noun only if it states a fact. If a sentence
+  ("breathtaking", "vibrant", "rich cultural heritage") are opinion.
+  Cut the praise word and keep the noun only if it states a fact. When the cut
+  leaves a stub no editor would write ("has views"), keep one plain word that
+  states the same fact ("has good views"). If a sentence
   is all praise and a nearby sentence carries the real claim, delete the praise
   sentence: the removal test says nothing is lost. If the whole paragraph is
   praise, it is hollow: leave it and flag it. Never rewrite praise into milder

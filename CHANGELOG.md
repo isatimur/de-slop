@@ -6,6 +6,26 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+- **Keep the strength, in both directions.** The skill used to turn "played a
+  pivotal role in" into "played a role in". That weakens the claim. A degree
+  word is part of the claim, so it now becomes a plain word of the same degree:
+  "was key to". "Never strengthen" is now "keep the strength".
+- **Repair after a cut.** A cut no longer leaves a dangling modifier ("When
+  picking a queue, throughput… pull") or a stub ("has views"). A stock opener
+  that points at nothing ("Despite these challenges,") goes even when the
+  sentence holds a number.
+- **Cutoff disclaimers are reworded and flagged.** "As of my last knowledge
+  update, the library had no streaming API." becomes "Last I knew, the library
+  had no streaming API.", with a flag for the missing source. The skill used to
+  leave the sentence as written.
+- **Benchmark rerun, 2026-12-29.** Nine contestants and 28 cases: humanizer,
+  avoid-ai-writing and zero-slop at their current commits, plus Sepia and
+  not-just-x. Before the changes above, de-slop passed 26/28 and had the lowest
+  neutral Reader score of the nine (7.9). After them it passes 28/28 with a
+  Reader score of 8.3, behind five contestants at 8.4 to 8.7. See
+  `evals/bench/LEADERBOARD.md`.
+
 ### Fixed
 - Website: the manual Claude Code install still cloned the whole repo into
   `~/.claude/skills/`, where 0.8.0 has no `SKILL.md` to find. It now copies

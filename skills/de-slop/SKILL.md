@@ -29,20 +29,35 @@ without swapping one kind of slop for another.
 2. **Flag hollow spans, don't fabricate.** Some prose is weak because it has no
    point to make — rewording cannot save it. Flag those. Do **not** invent a hot
    take to make them sound sharp.
-3. **Never strengthen.** Keep every claim exactly as strong as the source:
-   "helps reduce" stays "helps reduce", "designed to be scalable" stays
-   "designed to be scalable", "played a pivotal role in" becomes "played a role in", never "drove". Add no
-   date, number or fact from your own knowledge.
+3. **Keep the strength.** Keep every claim exactly as strong as the source, no
+   stronger and no weaker: "helps reduce" stays "helps reduce", "designed to be
+   scalable" stays "designed to be scalable". A degree word is part of the
+   claim, so say it in a plain word: "played a pivotal role in" becomes "was
+   key to", never "drove" (stronger) and never "played a role in" (weaker). Add
+   no date, number or fact from your own knowledge.
 4. **Leave good text alone.** If a paragraph makes a specific claim and shows
    no tell from the catalogue, copy it byte-for-byte. One em dash, a metaphor,
    a contraction or a casual tone is not a tell. Text inside quotation marks,
-   code, URLs and paths is never edited, even when it is slop.
+   code, URLs and paths is never edited, even when it is slop. A stock opener
+   that points at nothing in the text ("Despite these challenges,", "With that
+   in mind,") is a tell even when the sentence holds a number: cut the opener
+   and copy the rest as written.
 5. **Delete, don't replace.** When you cut a stem ("Let's delve into"), put
    nothing in its place: no "worth comparing", no "common", no milder praise. A
    sentence that is only praise ("empowers teams to leverage cutting-edge
    tooling"), next to a sentence that carries the real claim, goes entirely.
-   Then repair what the deletion broke: if the next sentence starts with "It",
-   name the subject again ("The platform runs…").
+   Then repair what the deletion broke, and read the result as a sentence a
+   person would write:
+   - If the next sentence starts with "It", name the subject again ("The
+     platform runs…").
+   - Do not hang the remains of a cut sentence on the next one. "There are
+     several factors to weigh when picking a queue. Throughput and ordering
+     pull in different directions" must not become "When picking a queue,
+     throughput and ordering pull…": the modifier dangles. Drop the frame whole.
+   - A cut praise word must not leave a stub. "Offers breathtaking views" must
+     not become "has views". Keep one plain word that states the same fact
+     ("has good views"). This holds for a stub only: a clause that is all
+     praise still goes whole ("and a rich cultural heritage").
 
 ## The loop
 
@@ -66,9 +81,10 @@ Some hits are **residue**, not style: `chatartifact` (citation markers,
 `utm_source=chatgpt.com`, `[Your Name]`) and assistant closers ("I hope this
 helps", "Would you like me to…"). Delete residue first; it carries no meaning.
 A `cutoff` disclaimer ("as of my last knowledge update") hides a missing
-source. Leave that sentence as written and flag it, so the human can supply the
-date or the source. Deleting the disclaimer would turn a dated guess into a
-flat fact.
+source. Keep the time caveat, drop the assistant voice, and flag it: "As of my
+last knowledge update, the library had no streaming API." becomes "Last I knew,
+the library had no streaming API." The human can then supply the date or the
+source. Deleting the caveat would turn a dated guess into a flat fact.
 
 Optionally, `python3 scripts/flag_slop.py --score <file>` returns a per-paragraph
 `slop_band`. Treat it as a **surface-tell meter, not a humanness score**: it
