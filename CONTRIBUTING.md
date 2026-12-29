@@ -66,7 +66,8 @@ to the tool's purpose, run your own prose through it:
 
 ## What lives where
 
-- `skills/de-slop/` — the runtime skill, and all that an install copies. Edit
+- `skills/de-slop/` — the runtime skill, and all that `npx skills add` or a
+  manual copy installs. CI fails on any extra file here. Edit
   `SKILL.md` here. Its `references/` and `scripts/` are generated copies.
 - `references/`, `scripts/` — the source of those copies, plus developer scripts.
 - `adapters/` — generated, one per tool. Do not edit by hand.

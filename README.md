@@ -118,19 +118,24 @@ Prefer to drop in a file yourself? Each adapter is generated from the same `SKIL
 | **Claude Code** | copy [`skills/de-slop/`](skills/de-slop) → `~/.claude/skills/` |
 | **Cursor** | copy [`adapters/cursor/de-slop.mdc`](adapters/cursor/de-slop.mdc) → `.cursor/rules/` |
 | **GitHub Copilot** | copy [`adapters/copilot/…instructions.md`](adapters/copilot/de-slop.instructions.md) → `.github/instructions/` |
-| **Codex / Amp / Jules / Pi / etc.** | copy [`adapters/AGENTS.md`](adapters/AGENTS.md) → repo root |
-| **Gemini CLI** | copy [`adapters/gemini/GEMINI.md`](adapters/gemini/GEMINI.md) → repo root or `~/.gemini/` |
+| **Codex / Amp / Jules / Pi / etc.** | append [`adapters/AGENTS.md`](adapters/AGENTS.md) to `AGENTS.md` at the repo root |
+| **Gemini CLI** | append [`adapters/gemini/GEMINI.md`](adapters/gemini/GEMINI.md) to `GEMINI.md` at the repo root or in `~/.gemini/` |
 | **Windsurf** | copy [`adapters/windsurf/de-slop.md`](adapters/windsurf/de-slop.md) → `.windsurf/rules/` |
 | **Any chatbot** | paste [`adapters/PROMPT.md`](adapters/PROMPT.md) into ChatGPT/Claude/Gemini |
 
 ```bash
-# Claude Code
-git clone https://github.com/isatimur/de-slop.git
-mkdir -p ~/.claude/skills && cp -R de-slop/skills/de-slop ~/.claude/skills/
+# Claude Code — replaces any earlier copy in ~/.claude/skills/de-slop
+tmp="$(mktemp -d)" && git clone --depth 1 https://github.com/isatimur/de-slop "$tmp/de-slop" \
+  && mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/de-slop \
+  && cp -R "$tmp/de-slop/skills/de-slop" ~/.claude/skills/
 
 # Cursor (example) — fetch just the adapter
-mkdir -p .cursor/rules && curl -o .cursor/rules/de-slop.mdc \
+mkdir -p .cursor/rules && curl -fsS -o .cursor/rules/de-slop.mdc \
   https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/cursor/de-slop.mdc
+
+# Codex and other AGENTS.md tools — appends once, keeps what you have
+grep -qs build_adapters.py AGENTS.md || { echo; curl -fsS \
+  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md; } >> AGENTS.md
 ```
 
 Editing the rules? Change `skills/de-slop/SKILL.md` / `references/` and run
@@ -181,7 +186,7 @@ Open an issue if you need it.
 ## Layout
 
 ```
-skills/de-slop/          # what an install copies, and nothing else
+skills/de-slop/          # all that `npx skills add` or a manual copy installs
   SKILL.md               # invocation surface: triggers + the loop (canonical source)
   references/, scripts/  # GENERATED copies of the reference files and flag_slop.py
 references/
@@ -211,7 +216,8 @@ evals/                   # model evals (on demand, need the claude CLI)
 ```
 
 The runtime skill is `skills/de-slop/` (or a single adapter from `adapters/`).
-Everything else is development or distribution assets, and an install leaves it out.
+Everything else is development or distribution assets. `npx skills add` and the
+manual copy leave it out. The Claude Code plugin installs from the repo root.
 
 ## Detector & the ecosystem
 

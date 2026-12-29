@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Render the canonical skill into every AI tool's native format.
 
-SOURCE: `skills/de-slop/SKILL.md` + `references/{rubric,guardrails,examples}.md`.
 This script reads them and renders one self-contained adapter per target tool, so
 the skill can be dropped into Cursor, GitHub Copilot, Codex/Amp (AGENTS.md),
 Gemini, Windsurf, or pasted into any chatbot — all from the same source. Edit the
