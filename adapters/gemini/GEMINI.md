@@ -1,6 +1,6 @@
 <!-- GENERATED from SKILL.md + references/ by scripts/build_adapters.py. Do not edit by hand; edit the source and regenerate. -->
 
-> **Install:** place `GEMINI.md` at your repo root or in `~/.gemini/`.
+> **Install:** append this to `GEMINI.md` at your repo root or in `~/.gemini/`, or use it as that file if you have none.
 >
 > Use when prose reads like AI — to remove "AI slop" (empty hedging, listicle stems, smooth transitions that hide the absence of a claim, generic filler) and rewrite it into writing with a real point of view. Trigger on requests like "humanize this", "de-slop", "remove the AI slop", "make this sound less like AI / less like ChatGPT", "this reads like AI", or after generating prose that needs a quality pass. Detects, rewrites the fixable parts, self-scores against an embedded rubric, and iterates to a bar — preserving meaning exactly, flagging hollow spans instead of inventing claims, and reporting changes rather than overwriting.
 

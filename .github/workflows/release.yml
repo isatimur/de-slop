@@ -28,6 +28,8 @@ jobs:
         with:
           python-version: "3.x"
       - run: python3 tests/check_no_deps.py
+      - name: Tag matches every version string
+        run: python3 tests/check_version_sync.py --tag "$GITHUB_REF_NAME"
       - run: python3 scripts/flag_slop.py --selftest
       - run: python3 tests/eval.py
 

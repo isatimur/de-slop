@@ -26,7 +26,13 @@ All notable changes to this project are documented here. Format follows
   manual copy. The Claude Code plugin installs from the repo root.
 - `PROOF.md`: the scores match what the commands print at 0.8.0.
 
+- The `AGENTS.md` and `GEMINI.md` adapters say "append this", not "drop" or
+  "place", in their install note.
+
 ### Added
+- The release workflow stops when the pushed tag differs from the version
+  strings. `check_version_sync.py` takes `--tag` and also reads the latest
+  release heading in this file.
 - CI check `tests/check_install_surface.py`. It fails when a `SKILL.md` appears
   outside `skills/de-slop/`, when that folder holds a file an install should
   not copy, when a repo link in the README or the website points at a missing

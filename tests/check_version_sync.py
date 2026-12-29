@@ -46,6 +46,9 @@ def _versions():
     yield from _first("README.md",
                       r"\*\*Version " + _SEMVER + r"\*\*",
                       "README.md version line")
+    yield from _first("CHANGELOG.md",
+                      r"^## \[" + _SEMVER + r"\]",
+                      "CHANGELOG.md latest release heading")
     # docs/index.html — every vX.Y.Z / X.Y.Z marker on the page must agree
     # (softwareVersion in the JSON-LD, the hero eyebrow, the footer).
     html = _read(os.path.join("docs", "index.html"))
@@ -58,8 +61,16 @@ def _versions():
         yield "docs/index.html line %d" % line, ver
 
 
+def _release_tag(argv):
+    if "--tag" not in argv:
+        return []
+    tag = argv[argv.index("--tag") + 1]
+    m = re.fullmatch("v" + _SEMVER, tag)
+    return [("release tag %s" % tag, m.group(1) if m else "not vX.Y.Z")]
+
+
 def main():
-    found = list(_versions())
+    found = list(_versions()) + _release_tag(sys.argv)
     reference = next((v for _, v in found if v), None)
     missing = [label for label, v in found if v is None]
     drifted = [(label, v) for label, v in found if v and v != reference]
