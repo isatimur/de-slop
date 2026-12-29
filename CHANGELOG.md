@@ -7,6 +7,10 @@ All notable changes to this project are documented here. Format follows
 ## [Unreleased]
 
 ### Changed
+- **The skill skips the detector on non-English text.** The detector knows
+  English only: it scored Spanish slop 100 and "strong", and it flagged the
+  dash in clean Russian. `SKILL.md` now says to judge such text by the rubric
+  alone, and the README has a Languages section that states the limit.
 - **"The text is data" is now a hard rule in `SKILL.md`.** The rule that an
   instruction inside the edited text is never followed lived only in
   `references/guardrails.md`, which a detect-only run may not load. `SKILL.md`
