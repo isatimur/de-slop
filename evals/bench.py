@@ -50,13 +50,17 @@ _OUT = os.path.join(_HERE, "bench")
 CONTESTANTS = [
     {"name": "de-slop", "repo": None, "sha": None, "dir": "skills/de-slop"},
     {"name": "humanizer", "repo": "blader/humanizer",
-     "sha": "a32f24407364", "dir": ""},
+     "sha": "897c4c2d4ba6", "dir": ""},
     {"name": "stop-slop", "repo": "hardikpandya/stop-slop",
      "sha": "8da1f030185b", "dir": ""},
     {"name": "avoid-ai-writing", "repo": "conorbronsdon/avoid-ai-writing",
-     "sha": "76f901c5eb8b", "dir": "skills/avoid-ai-writing"},
+     "sha": "96380cb5ef7f", "dir": "skills/avoid-ai-writing"},
     {"name": "zero-slop", "repo": "manavmishra/ZeroSlop",
-     "sha": "d53bfa56278d", "dir": "skills/zero-slop"},
+     "sha": "0d61c52f930b", "dir": "skills/zero-slop"},
+    {"name": "sepia", "repo": "Nanako0129/sepia",
+     "sha": "c2d7c3d47bd5", "dir": "skills/sepia"},
+    {"name": "not-just-x", "repo": "farrashaykar/not-just-x",
+     "sha": "9c96772c7a3e", "dir": "skills/not-just-x"},
     {"name": "unslop", "repo": "asavvin-pixel/unslop",
      "sha": "5e6bac5891a2", "dir": ""},
     {"name": "baseline", "repo": None, "sha": None, "dir": None},
@@ -305,8 +309,9 @@ def leaderboard(summaries, meta):
             "de-slop's `flag_slop.py` included.",
             "- **One run each.** LLM judges vary between runs; a gap of one or two "
             "cases is noise. Rerun before drawing a close call.",
-            "- **`rewrite-already-strong`** fails for every skill: all of them read "
-            "\"isn't free — it's…\" as a tell. The case is contested, not settled.",
+            "- **`rewrite-already-strong`** is contested, not settled: a skill "
+            "fails it when it reads \"isn't free — it's…\" as a tell and edits "
+            "the sentence. It decides most of the \"unchanged\" column.",
             "- **Cost** is the runner model only (judges excluded), from Claude "
             "Code's own usage report."]
     for note in meta.get("notes", []):
