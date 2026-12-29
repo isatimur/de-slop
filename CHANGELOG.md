@@ -25,7 +25,8 @@ All notable changes to this project are documented here. Format follows
 - Docs: "an install copies only the skill" holds for `npx skills add` and the
   manual copy. The Claude Code plugin installs from the repo root.
 - `PROOF.md`: the scores match what the commands print at 0.8.0.
-
+- The `AGENTS.md` and `GEMINI.md` commands fetch first and write second, so a
+  failed download leaves your file untouched.
 - The `AGENTS.md` and `GEMINI.md` adapters say "append this", not "drop" or
   "place", in their install note.
 
@@ -37,7 +38,8 @@ All notable changes to this project are documented here. Format follows
   outside `skills/de-slop/`, when that folder holds a file an install should
   not copy, when a repo link in the README or the website points at a missing
   file, or when an install command clones the whole repo into `.claude/skills`
-  or overwrites `AGENTS.md` or `GEMINI.md`.
+  or overwrites `AGENTS.md` or `GEMINI.md`. It reads `-o`, `tee`, `cp` and
+  redirects as overwrites, and it checks the website's relative links too.
 
 ## [0.8.0] — 2026-12-29
 

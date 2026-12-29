@@ -10,14 +10,37 @@ sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 
 from build_adapters import PLUGIN_MIRROR  # noqa: E402
 
-SKILL_DIR = os.path.join("skills", "de-slop")
-ONLY_SKILL_MD = os.path.join(SKILL_DIR, "SKILL.md")
-INSTALL_DOCS = ["README.md", os.path.join("docs", "index.html")]
+SKILL_DIR = "skills/de-slop"
+ONLY_SKILL_MD = SKILL_DIR + "/SKILL.md"
+README = "README.md"
+SITE = "docs/index.html"
+SITE_ROOT = "docs"
+
 REPO_URL = re.compile(
-    r"https://(?:github\.com/isatimur/de-slop/(?:blob|tree)/main"
+    r"https://(?:github\.com/isatimur/de-slop/(?:blob|tree|raw)/main"
     r"|raw\.githubusercontent\.com/isatimur/de-slop/main)/([^\s\"'<>)#?;]+)")
-MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
-OVERWRITING_REDIRECT = re.compile(r"(?<=\s)>\s*(?:AGENTS|GEMINI)\.md")
+MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)")
+MARKDOWN_REFERENCE = re.compile(r"^\[[^\]]+\]:\s*(\S+)", re.M)
+HTML_LINK = re.compile(r"(?:href|src)=[\"']([^\"']+)[\"']")
+HTML_TAG = re.compile(r"<[^>]+>")
+
+USER_FILE = r"[\"']?[^\s\"'|;&]*(?:AGENTS|GEMINI)\.md[\"']?"
+OVERWRITES = [
+    re.compile(r"(?<!>)>(?!>)\|?\s*" + USER_FILE),
+    re.compile(r"(?:\s-[A-Za-z]*o|--output)[\s=]+" + USER_FILE),
+    re.compile(r"\btee\s+(?!-a\b|--append\b)" + USER_FILE),
+    re.compile(r"\b(?:cp|mv)\s[^|;&]*\s" + USER_FILE + r"\s*(?:$|[|;&])"),
+]
+WHOLE_REPO_CLONES = [
+    re.compile(r"\bclone\b[^&|;]*\.claude/skills"),
+    re.compile(r"-C\s+\S*\.claude/skills\S*\s+clone\b"),
+    re.compile(r"\bcd\s[^&|;]*\.claude/skills[^&|;]*(?:&&|;)[^&|;]*\bclone\b"),
+]
+QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
+CURL_CALL = re.compile(r"\bcurl\s(?:\"[^\"]*\"|'[^']*'|[^|&;}\n])*")
+CURL_FETCHES = re.compile(r"https?://|\$|(?<!\S)-")
+CURL_FAILS_ON_ERROR = re.compile(
+    r"(?<!\S)(?:-[A-Za-z]*f[A-Za-z]*|--fail(?:-with-body)?)(?!\S)")
 
 
 def tracked_files():
@@ -28,25 +51,17 @@ def tracked_files():
             if os.path.exists(os.path.join(_ROOT, p))]
 
 
-def skill_md_files(files):
-    return sorted(p for p in files if os.path.basename(p) == "SKILL.md")
-
-
-def installed_files(files):
-    prefix = SKILL_DIR.replace(os.sep, "/") + "/"
-    return {p[len(prefix):] for p in files if p.startswith(prefix)}
-
-
 def check_skill_location(files):
-    found = skill_md_files(files)
-    if found == [ONLY_SKILL_MD.replace(os.sep, "/")]:
+    found = sorted(p for p in files if os.path.basename(p) == "SKILL.md")
+    if found == [ONLY_SKILL_MD]:
         return []
     return [f"SKILL.md must exist only at {ONLY_SKILL_MD}; found {found}"]
 
 
 def check_installed_file_set(files):
+    prefix = SKILL_DIR + "/"
     expected = {"SKILL.md"} | set(PLUGIN_MIRROR)
-    actual = installed_files(files)
+    actual = {p[len(prefix):] for p in files if p.startswith(prefix)}
     problems = [f"{SKILL_DIR}/{p}: not part of the install, remove it"
                 for p in sorted(actual - expected)]
     problems += [f"{SKILL_DIR}/{p}: missing"
@@ -58,44 +73,67 @@ def is_local_link(target):
     return not re.match(r"[a-z][a-z0-9+.-]*:|#|//", target, re.I)
 
 
+def local_path(target):
+    return target.split("#")[0].split("?")[0]
+
+
+def exists_in_repo(path):
+    return os.path.exists(os.path.join(_ROOT, path.rstrip("/")))
+
+
+def exists_on_site(path):
+    base = os.path.normpath(os.path.join(SITE_ROOT, path.lstrip("/")))
+    return any(os.path.exists(os.path.join(_ROOT, candidate))
+               for candidate in (base, base + ".html",
+                                 os.path.join(base, "index.html")))
+
+
 def check_links(doc, text):
-    targets = set(REPO_URL.findall(text))
-    if doc.endswith(".md"):
-        targets |= {t.split("#")[0] for t in MARKDOWN_LINK.findall(text)
-                    if is_local_link(t)}
+    missing = {t for t in REPO_URL.findall(text) if not exists_in_repo(t)}
+    local = {local_path(t) for t in HTML_LINK.findall(text) if is_local_link(t)}
+    if doc == SITE:
+        missing |= {t for t in local if t and not exists_on_site(t)}
+    else:
+        local |= {local_path(t)
+                  for t in MARKDOWN_LINK.findall(text)
+                  + MARKDOWN_REFERENCE.findall(text) if is_local_link(t)}
+        missing |= {t for t in local if t and not exists_in_repo(t)}
     return [f"{doc}: link to {t}, which is not in the repo"
-            for t in sorted(targets)
-            if t and not os.path.exists(os.path.join(_ROOT, t.rstrip("/")))]
+            for t in sorted(missing)]
 
 
-def shell_commands(text):
+def shell_commands(doc, text):
+    if doc == SITE:
+        text = HTML_TAG.sub("", text)
     plain = text.replace("&gt;", ">").replace("&lt;", "<").replace("&amp;", "&")
     joined = re.sub(r"\\\n\s*", " ", plain)
     return [line.strip() for line in joined.splitlines()]
 
 
+def curl_calls_without_fail(line):
+    return [call for call in CURL_CALL.findall(line)
+            if CURL_FETCHES.search(call)
+            and not CURL_FAILS_ON_ERROR.search(QUOTED.sub('""', call))]
+
+
 def check_commands(doc, text):
     problems = []
-    for line in shell_commands(text):
-        if "git clone" in line and re.search(
-                r"git clone[^&|;]*\.claude/skills", line):
+    for line in shell_commands(doc, text):
+        if any(p.search(line) for p in WHOLE_REPO_CLONES):
             problems.append(f"{doc}: clones the whole repo into "
                             f".claude/skills: {line}")
-        if OVERWRITING_REDIRECT.search(line):
-            problems.append(f"{doc}: overwrites the user's file, "
-                            f"use >> instead: {line}")
-        for curl in re.findall(r"curl\s+[^|;&}]*https?://\S+", line):
-            flags = re.findall(r"(?<!\S)-([A-Za-z]+)", curl)
-            if not any("f" in f for f in flags):
-                problems.append(f"{doc}: curl without -f saves an error "
-                                f"page as the file: {curl}")
+        if any(p.search(line) for p in OVERWRITES):
+            problems.append(f"{doc}: overwrites the user's AGENTS.md or "
+                            f"GEMINI.md, append instead: {line}")
+        problems += [f"{doc}: curl without -f saves an error page as the "
+                     f"file: {call}" for call in curl_calls_without_fail(line)]
     return problems
 
 
 def main():
     files = tracked_files()
     problems = check_skill_location(files) + check_installed_file_set(files)
-    for doc in INSTALL_DOCS:
+    for doc in (README, SITE):
         with open(os.path.join(_ROOT, doc), encoding="utf-8") as fh:
             text = fh.read()
         problems += check_links(doc, text)

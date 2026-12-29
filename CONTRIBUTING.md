@@ -23,9 +23,10 @@ python3 tests/check_version_sync.py        # every version string matches
 python3 tests/check_bench_page.py          # benchmarks page renders from results
 python3 tests/check_js_behaviour.py        # docs/slop.js flags each text as the CLI does (needs Node)
 python3 tests/check_skill_eval.py          # skill eval's report parser and flag checks, offline
+python3 tests/check_install_surface.py     # one SKILL.md, six installed files, safe install commands, live links
 ```
 
-All ten must pass. The matrix (Python 3.9–3.13) runs the same checks on every PR.
+Every command must pass. The matrix (Python 3.9–3.13) runs the same checks on every PR.
 
 ## The highest-value contribution: a labeled sample
 

@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 """Guard the single-version promise.
 
-The version string lives in five places (pyproject, the detector, the plugin
-manifest, the README badge line, and the website). The 0.4.0 release fixed a
-drift where the same page carried both v0.3.0 and v0.3.1 — this check stops
-that from ever happening again.
-
 Usage: python3 tests/check_version_sync.py   (exit 0 in sync, 1 on drift)
 """
 import os
@@ -62,9 +57,14 @@ def _versions():
 
 
 def _release_tag(argv):
-    if "--tag" not in argv:
+    tag = None
+    for i, arg in enumerate(argv):
+        if arg.startswith("--tag="):
+            tag = arg[len("--tag="):]
+        elif arg == "--tag":
+            tag = argv[i + 1] if i + 1 < len(argv) else ""
+    if tag is None:
         return []
-    tag = argv[argv.index("--tag") + 1]
     m = re.fullmatch("v" + _SEMVER, tag)
     return [("release tag %s" % tag, m.group(1) if m else "not vX.Y.Z")]
 

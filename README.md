@@ -134,8 +134,9 @@ mkdir -p .cursor/rules && curl -fsS -o .cursor/rules/de-slop.mdc \
   https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/cursor/de-slop.mdc
 
 # Codex and other AGENTS.md tools — appends once, keeps what you have
-grep -qs build_adapters.py AGENTS.md || { echo; curl -fsS \
-  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md; } >> AGENTS.md
+grep -qs build_adapters.py AGENTS.md || { new="$(curl -fsS \
+  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md)" \
+  && printf '\n%s\n' "$new" >> AGENTS.md; }
 ```
 
 Editing the rules? Change `skills/de-slop/SKILL.md` / `references/` and run
