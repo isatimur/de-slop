@@ -125,17 +125,18 @@ Prefer to drop in a file yourself? Each adapter is generated from the same `SKIL
 
 ```bash
 # Claude Code — replaces any earlier copy in ~/.claude/skills/de-slop
-tmp="$(mktemp -d)" && git clone --depth 1 https://github.com/isatimur/de-slop "$tmp/de-slop" \
+tmp="$(mktemp -d)" && git clone -q -c advice.detachedHead=false --depth 1 \
+  --branch v0.8.1 https://github.com/isatimur/de-slop "$tmp/de-slop" \
   && mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/de-slop \
   && cp -R "$tmp/de-slop/skills/de-slop" ~/.claude/skills/
 
 # Cursor (example) — fetch just the adapter
 mkdir -p .cursor/rules && curl -fsS -o .cursor/rules/de-slop.mdc \
-  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/cursor/de-slop.mdc
+  https://raw.githubusercontent.com/isatimur/de-slop/v0.8.1/adapters/cursor/de-slop.mdc
 
 # Codex and other AGENTS.md tools — appends once, keeps what you have
 grep -qs build_adapters.py AGENTS.md || { new="$(curl -fsS \
-  https://raw.githubusercontent.com/isatimur/de-slop/main/adapters/AGENTS.md)" \
+  https://raw.githubusercontent.com/isatimur/de-slop/v0.8.1/adapters/AGENTS.md)" \
   && printf '\n%s\n' "$new" >> AGENTS.md; }
 ```
 
@@ -163,9 +164,9 @@ pbpaste | de-slop --score           # stdin works too
 On a terminal you get a readable report. Piped or with `--json`, you get JSON
 for scripts.
 
-To run the latest `main` instead, swap the package name for
-`git+https://github.com/isatimur/de-slop`. Or score text with no install at all
-in the **[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
+Every command above installs a released version: the PyPI package, or files
+at the release tag. Or score text with no install at all in the
+**[free in-browser tool](https://de-slop-ai.vercel.app/#tool)**.
 
 ### Why does a quote count against my score?
 
