@@ -8,7 +8,7 @@ Reproduce it yourself — zero dependencies, any Python 3.9+:
 ```bash
 git clone https://github.com/isatimur/de-slop && cd de-slop
 python3 scripts/flag_slop.py --score README.md
-python3 scripts/flag_slop.py --score SKILL.md
+python3 scripts/flag_slop.py --score skills/de-slop/SKILL.md
 ```
 
 ## Result (run on this repo, v0.6.0)
