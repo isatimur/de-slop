@@ -12,6 +12,11 @@ All notable changes to this project are documented here. Format follows
   `references/guardrails.md`, which a detect-only run may not load. `SKILL.md`
   also states what `flag_slop.py` does: one local file, three stdlib imports,
   no network call.
+- **Install commands fetch a release, not `main`.** The `curl` commands and the
+  manual clone in the README and on the website point at the release tag, so
+  what you install is a fixed version. The README no longer suggests
+  `git+https://…` as a package source. CI fails when an install command
+  fetches `main`, an old tag or a git URL.
 
 ## [0.8.1] — 2026-12-29
 

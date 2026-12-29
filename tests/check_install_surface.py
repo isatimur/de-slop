@@ -16,9 +16,16 @@ README = "README.md"
 SITE = "docs/index.html"
 SITE_ROOT = "docs"
 
+REF = r"(?:main|v\d+\.\d+\.\d+)"
 REPO_URL = re.compile(
-    r"https://(?:github\.com/isatimur/de-slop/(?:blob|tree|raw)/main"
-    r"|raw\.githubusercontent\.com/isatimur/de-slop/main)/([^\s\"'<>)#?;]+)")
+    r"https://(?:github\.com/isatimur/de-slop/(?:blob|tree|raw)/" + REF +
+    r"|raw\.githubusercontent\.com/isatimur/de-slop/" + REF +
+    r")/([^\s\"'<>)#?;]+)")
+FETCHED_REF = re.compile(
+    r"raw\.githubusercontent\.com/isatimur/de-slop/([^/\s]+)/"
+    r"|git clone\b[^&|;]*?--branch\s+(\S+)"
+    r"|(git clone\b(?![^&|;]*--branch)[^&|;]*github\.com/isatimur/de-slop)")
+UNPINNED_PACKAGE = re.compile(r"git\+https?://")
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)")
 MARKDOWN_REFERENCE = re.compile(r"^\[[^\]]+\]:\s*(\S+)", re.M)
 HTML_LINK = re.compile(r"(?:href|src)=[\"']([^\"']+)[\"']")
@@ -116,9 +123,29 @@ def curl_calls_without_fail(line):
             and not CURL_FAILS_ON_ERROR.search(QUOTED.sub('""', call))]
 
 
+def release_tag():
+    with open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+        return "v" + re.search(r'^version\s*=\s*"([^"]+)"', fh.read(), re.M).group(1)
+
+
+def unpinned_fetches(line, tag):
+    found = []
+    for raw_ref, clone_ref, bare_clone in FETCHED_REF.findall(line):
+        ref = raw_ref or clone_ref
+        if bare_clone or ref != tag:
+            found.append(ref or "the default branch")
+    return found
+
+
 def check_commands(doc, text):
     problems = []
+    tag = release_tag()
     for line in shell_commands(doc, text):
+        problems += [f"{doc}: fetches {ref}, pin it to the release tag {tag}: "
+                     f"{line}" for ref in unpinned_fetches(line, tag)]
+        if UNPINNED_PACKAGE.search(line):
+            problems.append(f"{doc}: installs a package from a git URL, "
+                            f"use the PyPI release: {line}")
         if any(p.search(line) for p in WHOLE_REPO_CLONES):
             problems.append(f"{doc}: clones the whole repo into "
                             f".claude/skills: {line}")
