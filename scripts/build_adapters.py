@@ -145,12 +145,14 @@ TARGETS = [
      "note": "place in `.github/instructions/` in your repo."},
     {"id": "agents", "fmt": "agents",
      "path": "adapters/AGENTS.md",
-     "note": "drop `AGENTS.md` at your repo root — Codex, Amp, Jules and many "
+     "note": "append this to `AGENTS.md` at your repo root, or use it as that "
+             "file if you have none — Codex, Amp, Jules and many "
              "agents read it (also covers Pi, Hermes, OpenCLAW and other "
              "AGENTS.md-aware tools)."},
     {"id": "gemini", "fmt": "markdown",
      "path": "adapters/gemini/GEMINI.md",
-     "note": "place `GEMINI.md` at your repo root or in `~/.gemini/`."},
+     "note": "append this to `GEMINI.md` at your repo root or in "
+             "`~/.gemini/`, or use it as that file if you have none."},
     {"id": "windsurf", "fmt": "markdown",
      "path": "adapters/windsurf/de-slop.md",
      "note": "place in `.windsurf/rules/` in your project."},
