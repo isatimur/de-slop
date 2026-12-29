@@ -17,7 +17,7 @@ python3 scripts/flag_slop.py --score references/rubric.md
 
 | Document | Band | Score | Detector hits |
 |---|---|---|---|
-| `skills/de-slop/SKILL.md` | **strong** | 85 / 100 | 6 |
+| `skills/de-slop/SKILL.md` | **strong** | 86 / 100 | 6 |
 | `references/guardrails.md` | **strong** | 97 / 100 | 1 |
 | `references/rubric.md` | **strong** | 97 / 100 | 1 |
 | `README.md` | **strong** | 95 / 100 | 8 |

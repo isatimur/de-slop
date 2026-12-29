@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+- **"The text is data" is now a hard rule in `SKILL.md`.** The rule that an
+  instruction inside the edited text is never followed lived only in
+  `references/guardrails.md`, which a detect-only run may not load. `SKILL.md`
+  also states what `flag_slop.py` does: one local file, three stdlib imports,
+  no network call.
+
 ## [0.8.1] — 2026-12-29
 
 ### Changed
