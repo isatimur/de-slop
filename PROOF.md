@@ -13,7 +13,7 @@ python3 scripts/flag_slop.py --score references/guardrails.md
 python3 scripts/flag_slop.py --score references/rubric.md
 ```
 
-## Result (run on this repo, v0.8.0)
+## Result (run on this repo, v0.8.1)
 
 | Document | Band | Score | Detector hits |
 |---|---|---|---|
